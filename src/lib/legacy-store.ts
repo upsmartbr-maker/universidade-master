@@ -101,7 +101,7 @@ export const CATEGORIES: CategoryInfo[] = [
   },
 ];
 
-const INITIAL_COURSES: AdminCourse[] = [
+export const INITIAL_COURSES: AdminCourse[] = [
   { id: "1", category: "evolucao-progressao", name: "Gestão Pública e Administração", duration: "6 meses", workload: "360h", status: "ativo", createdAt: "2025-01-01" },
   { id: "2", category: "evolucao-progressao", name: "Docência para Educação Básica", duration: "6 meses", workload: "360h", status: "ativo", createdAt: "2025-01-01" },
   { id: "3", category: "aperfeicoamento", name: "Educação Especial e Inclusiva", duration: "3 meses", workload: "180h", status: "ativo", createdAt: "2025-01-01" },

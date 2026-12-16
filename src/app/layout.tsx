@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CoursesProvider } from "@/contexts/CoursesContext";
+import { siteConfig } from "@/config/site.config";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -9,12 +10,24 @@ const inter = Inter({
   display: "swap",
 });
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+  weight: ["600", "700", "800"],
+});
+
 export const metadata: Metadata = {
-  title: "Universidade Master Educação | Formação Acadêmica Reconhecida e Rápida",
-  description:
-    "Acelere sua formação com a Universidade Master Educação. Cursos Técnicos, Superiores, Pós-Graduação e MBA com aproveitamento de estudos e aceleração acadêmica. Insira-se rapidamente no mercado de trabalho.",
+  metadataBase: new URL(siteConfig.siteUrl),
+  title: {
+    default: `${siteConfig.name} | ${siteConfig.tagline}`,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
   keywords: [
-    "universidade",
+    "universidade master educação",
+    "do profissionalizante ao MBA",
+    "cursos profissionalizantes",
     "cursos técnicos",
     "graduação",
     "pós-graduação",
@@ -26,12 +39,19 @@ export const metadata: Metadata = {
     "educação a distância",
   ],
   openGraph: {
-    title: "Universidade Master Educação | Formação Rápida e Reconhecida",
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
     description:
-      "Do Técnico ao MBA com aceleração e aproveitamento de estudos. Inscreva-se agora.",
-    siteName: "Universidade Master Educação",
+      "Do Profissionalizante ao MBA com aceleração acadêmica e aproveitamento de estudos. Escolha sua formação e simule sua matrícula.",
+    url: siteConfig.siteUrl,
+    siteName: siteConfig.name,
     locale: "pt_BR",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description:
+      "Do Profissionalizante ao MBA com aceleração acadêmica e aproveitamento de estudos.",
   },
 };
 
@@ -41,8 +61,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
-      <body className="font-sans antialiased bg-[#F8FAFC] text-gray-900">
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${plusJakarta.variable}`}
+    >
+      <body className="font-sans antialiased bg-[var(--surface)] text-[var(--text)]">
         <CoursesProvider>{children}</CoursesProvider>
       </body>
     </html>

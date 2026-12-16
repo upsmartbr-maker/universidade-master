@@ -7,7 +7,7 @@ import {
   ChevronDown, ChevronUp, Save, X, ShieldCheck,
   ArrowLeft, BookOpen, ToggleLeft, ToggleRight, AlertCircle
 } from "lucide-react";
-import { CATEGORIES, CourseCategory, getCategoryLabel } from "@/lib/legacy-store";
+import { CATEGORIES, CourseCategory } from "@/lib/legacy-store";
 import { useCourses } from "@/contexts/CoursesContext";
 import type { Course } from "@/lib/legacy-store";
 
@@ -242,7 +242,11 @@ export default function AdminPanel() {
   function toggleCat(catId: string) {
     setExpandedCats((prev) => {
       const next = new Set(prev);
-      next.has(catId) ? next.delete(catId) : next.add(catId);
+      if (next.has(catId)) {
+        next.delete(catId);
+      } else {
+        next.add(catId);
+      }
       return next;
     });
   }

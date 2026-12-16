@@ -3,12 +3,12 @@
 import React, {
   createContext,
   useContext,
-  useEffect,
-  useState,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import {
   Course,
+  INITIAL_COURSES,
   loadCourses,
   saveCourses,
   generateId,
@@ -17,9 +17,7 @@ import {
 
 interface CoursesContextValue {
   courses: Course[];
-  addCourse: (
-    data: Omit<Course, "id" | "createdAt">
-  ) => void;
+  addCourse: (data: Omit<Course, "id" | "createdAt">) => void;
   updateCourse: (id: string, data: Partial<Omit<Course, "id">>) => void;
   deleteCourse: (id: string) => void;
   getCategoryCount: (cat: CourseCategory) => number;
@@ -27,42 +25,78 @@ interface CoursesContextValue {
 
 const CoursesContext = createContext<CoursesContextValue | null>(null);
 
+let cachedCourses: Course[] | null = null;
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === "ume_admin_courses_v2") {
+      cachedCourses = loadCourses();
+      callback();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    listeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
+function getSnapshot(): Course[] {
+  if (cachedCourses === null) {
+    cachedCourses = loadCourses();
+  }
+  return cachedCourses;
+}
+
+function getServerSnapshot(): Course[] {
+  return INITIAL_COURSES;
+}
+
+function commitCourses(next: Course[]) {
+  cachedCourses = next;
+  saveCourses(next);
+  emitChange();
+}
+
 export function CoursesProvider({ children }: { children: React.ReactNode }) {
-  const [courses, setCourses] = useState<Course[]>([]);
-
-  // Hydrate from localStorage on client
-  useEffect(() => {
-    setCourses(loadCourses());
-  }, []);
-
-  // Persist on every change
-  useEffect(() => {
-    if (courses.length > 0) saveCourses(courses);
-  }, [courses]);
-
-  const addCourse = useCallback(
-    (data: Omit<Course, "id" | "createdAt">) => {
-      const newCourse: Course = {
-        ...data,
-        id: generateId(),
-        createdAt: new Date().toISOString().split("T")[0],
-      };
-      setCourses((prev) => [...prev, newCourse]);
-    },
-    []
+  const courses = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
   );
+
+  const addCourse = useCallback((data: Omit<Course, "id" | "createdAt">) => {
+    const newCourse: Course = {
+      ...data,
+      id: generateId(),
+      createdAt: new Date().toISOString().split("T")[0],
+    };
+    commitCourses([...getSnapshot(), newCourse]);
+  }, []);
 
   const updateCourse = useCallback(
     (id: string, data: Partial<Omit<Course, "id">>) => {
-      setCourses((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, ...data } : c))
+      commitCourses(
+        getSnapshot().map((c) => (c.id === id ? { ...c, ...data } : c))
       );
     },
     []
   );
 
   const deleteCourse = useCallback((id: string) => {
-    setCourses((prev) => prev.filter((c) => c.id !== id));
+    commitCourses(getSnapshot().filter((c) => c.id !== id));
   }, []);
 
   const getCategoryCount = useCallback(
@@ -73,7 +107,13 @@ export function CoursesProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CoursesContext.Provider
-      value={{ courses, addCourse, updateCourse, deleteCourse, getCategoryCount }}
+      value={{
+        courses,
+        addCourse,
+        updateCourse,
+        deleteCourse,
+        getCategoryCount,
+      }}
     >
       {children}
     </CoursesContext.Provider>

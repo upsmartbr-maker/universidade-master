@@ -4,7 +4,9 @@
 // links/mensagens pré-formatadas
 // ============================================================
 
-export const WHATSAPP_NUMBER = "5511934737064";
+import { siteConfig } from "@/config/site.config";
+
+export const WHATSAPP_NUMBER = siteConfig.whatsappNumber;
 
 export function buildWhatsAppUrl(text: string): string {
   const encoded = encodeURIComponent(text);

@@ -1,12 +1,26 @@
 @import "tailwindcss";
 
+:root {
+  --bg-dark: #0B1437;
+  --violet: #4C1D95;
+  --mint: #34D399;
+  --mint-hover: #10B981;
+  --surface: #F8FAFC;
+  --text: #0F172A;
+  --muted: #64748B;
+}
+
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
 
-  --color-brand-blue: #1d4ed8;
-  --color-brand-blue-light: #2563eb;
-  --color-brand-emerald: #10b981;
-  --color-surface: #f8fafc;
+  --color-bg-dark: #0B1437;
+  --color-violet-brand: #4C1D95;
+  --color-mint: #34D399;
+  --color-mint-hover: #10B981;
+  --color-surface: #F8FAFC;
+  --color-ink: #0F172A;
+  --color-muted: #64748B;
 }
 
 /* ─── Smooth scroll & base ─── */
@@ -14,13 +28,25 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background-color: #f8fafc;
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
 }
 
 /* ─── Custom scrollbar ─── */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #f1f5f9;
@@ -50,38 +76,23 @@ body {
   to { opacity: 1; }
 }
 
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .animate-slide-down {
   animation: slide-down 0.2s ease-out;
 }
 
 .animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+  animation: fade-in 0.25s ease-out;
 }
 
-.animate-scale-in {
-  animation: scale-in 0.2s ease-out;
-}
-
-/* ─── Focus ring ─── */
+/* ─── Focus ring (WCAG AA) ─── */
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--mint-hover);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* ─── Selection ─── */
 ::selection {
-  background: #bfdbfe;
-  color: #1e3a8a;
+  background: #a7f3d0;
+  color: #0B1437;
 }
