@@ -131,17 +131,17 @@ export default function HeroCarousel() {
             />
 
             {/* Content */}
-            <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center pb-8 sm:pb-10">
+            <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-16 lg:px-16 flex items-center pb-8 sm:pb-10">
               <div className="max-w-2xl">
                 <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--mint)] mb-2.5">
                   {siteConfig.tagline}
                 </p>
 
-                <HeadingTag className="text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.12] tracking-tight text-white max-w-xl">
+                <HeadingTag className="text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.12] tracking-tight text-white max-w-2xl">
                   {slide.titulo}
                 </HeadingTag>
 
-                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-200 leading-relaxed line-clamp-2 sm:line-clamp-1 max-w-xl">
+                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
                   {slide.subtitulo}
                 </p>
 
