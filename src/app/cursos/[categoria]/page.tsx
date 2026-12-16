@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import CourseDirectory from "@/components/CourseDirectory";
+import { CategoryIcon } from "@/components/CategoryIcon";
+import {
+  CATEGORIES_CONFIG,
+  findCategory,
+  getCategoryCourseCount,
+} from "@/config/categories.config";
+import { queryCategoryCourses } from "@/lib/catalog-query";
+import { siteConfig } from "@/config/site.config";
+
+export function generateStaticParams() {
+  return CATEGORIES_CONFIG.map((cat) => ({
+    categoria: cat.slug,
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ categoria: string }>;
+}): Promise<Metadata> {
+  const { categoria } = await params;
+  const cat = findCategory(categoria);
+
+  if (!cat) {
+    return {
+      title: "Categoria não encontrada",
+    };
+  }
+
+  const count = getCategoryCourseCount(cat);
+  const countText = count > 0 ? ` (${count} cursos)` : "";
+
+  return {
+    title: `${cat.label}${countText}`,
+    description: `${cat.shortDescription} Confira os cursos disponíveis em ${cat.label} na ${siteConfig.name}.`,
+    openGraph: {
+      title: `${cat.label} | ${siteConfig.name}`,
+      description: cat.shortDescription,
+      url: `${siteConfig.siteUrl}/cursos/${cat.slug}`,
+      type: "website",
+    },
+  };
+}
+
+export default async function CategoryCoursesPage({
+  params,
+}: {
+  params: Promise<{ categoria: string }>;
+}) {
+  const { categoria } = await params;
+  const cat = findCategory(categoria);
+
+  if (!cat) {
+    notFound();
+  }
+
+  const initial = queryCategoryCourses({
+    slug: cat.slug,
+    page: 1,
+    limit: 24,
+  });
+
+  const totalCount = getCategoryCourseCount(cat);
+
+  return (
+    <>
+      <Header />
+      <main className="min-h-[70vh] bg-[var(--surface)]">
+        {/* Category Header */}
+        <section className="bg-gradient-to-br from-[#0B1437] via-[#131F53] to-[#4C1D95] text-white py-10 sm:py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Link
+              href="/#categorias"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-[var(--mint)] transition-colors mb-5"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              Voltar para todas as categorias
+            </Link>
+
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex w-13 h-13 rounded-2xl bg-white/10 border border-white/20 items-center justify-center text-[var(--mint)] flex-shrink-0">
+                <CategoryIcon icon={cat.icon} className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--mint)] mb-1">
+                  {siteConfig.tagline}
+                </p>
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                  {cat.label}
+                </h1>
+                <p className="mt-2 text-sm sm:text-base text-slate-200 max-w-2xl">
+                  {cat.shortDescription}
+                </p>
+                {totalCount > 0 && (
+                  <p className="mt-3 inline-block text-xs font-bold bg-white/10 border border-white/20 px-3 py-1 rounded-full text-white">
+                    {totalCount}{" "}
+                    {totalCount === 1
+                      ? "curso disponível"
+                      : "cursos disponíveis"}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Course Directory */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+          <CourseDirectory
+            categorySlug={cat.slug}
+            categoryLabel={cat.label}
+            initialItems={initial?.items ?? []}
+            initialTotal={initial?.total ?? 0}
+            initialHasMore={initial?.hasMore ?? false}
+            areas={initial?.areas ?? []}
+            durationsOrWorkloads={initial?.durationsOrWorkloads ?? []}
+            totalCategoryCount={totalCount}
+          />
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
