@@ -12,12 +12,13 @@ import {
 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
+import { getVisibleCategories } from "@/config/categories.config";
 
 const QUICK_LINKS = [
   { label: "Início", href: "/#inicio" },
   { label: "Categorias de Cursos", href: "/#categorias" },
+  { label: "Trilhas de Formação", href: "/#trilhas" },
   { label: "Diferenciais", href: "/#diferenciais" },
-  { label: "Como funciona", href: "/#como-funciona" },
   { label: "Perguntas Frequentes", href: "/#faq" },
   { label: "Simulação e Matrícula", href: "/#inscricao" },
 ];
@@ -28,6 +29,7 @@ async function CurrentYear() {
 }
 
 export default function Footer() {
+  const categories = getVisibleCategories();
   const whatsappUrl = buildWhatsAppUrl(
     `Olá! Gostaria de mais informações sobre os cursos da ${siteConfig.name}.`
   );
@@ -60,29 +62,29 @@ export default function Footer() {
   }>;
 
   return (
-    <footer id="contato" className="bg-[#0B1437] text-slate-300">
+    <footer id="contato" className="bg-[#0B1437] text-slate-300 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center gap-2.5 mb-5">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-[#4C1D95] to-[#6D28D9] shadow-md">
+          {/* Column 1: Brand */}
+          <div>
+            <div className="flex items-center gap-3 mb-5">
+              <div className="flex items-center justify-center w-11 h-11 rounded-full bg-[#132559] border-2 border-[var(--gold)] shadow-md">
                 <GraduationCap
-                  className="w-5 h-5 text-[var(--mint)]"
+                  className="w-5 h-5 text-[var(--gold)]"
                   aria-hidden="true"
                 />
               </div>
               <div>
-                <p className="text-sm font-extrabold text-white leading-none font-heading">
+                <p className="text-sm font-bold text-white leading-none font-serif-display">
                   UNIVERSIDADE
                 </p>
-                <p className="text-xs font-semibold text-[var(--mint)] tracking-widest uppercase leading-none mt-1">
+                <p className="text-xs font-bold text-[var(--gold-light)] tracking-widest uppercase leading-none mt-1">
                   {siteConfig.shortName}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--mint)] mb-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold-light)] mb-2">
               {siteConfig.tagline}
             </p>
             <p className="text-sm text-slate-300 leading-relaxed mb-5">
@@ -99,7 +101,7 @@ export default function Footer() {
             </a>
           </div>
 
-          {/* Quick links */}
+          {/* Column 2: Quick links */}
           <div>
             <h3 className="text-white font-bold text-sm mb-5 uppercase tracking-wider">
               Links Rápidos
@@ -109,9 +111,9 @@ export default function Footer() {
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm text-slate-300 hover:text-[var(--mint)] transition-colors flex items-center gap-2 group"
+                    className="text-sm text-slate-300 hover:text-[var(--gold-light)] transition-colors flex items-center gap-2 group"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--mint)] group-hover:scale-125 transition-transform" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] group-hover:scale-125 transition-transform" />
                     {l.label}
                   </Link>
                 </li>
@@ -119,18 +121,38 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact info */}
+          {/* Column 3: Academic Formations */}
           <div>
             <h3 className="text-white font-bold text-sm mb-5 uppercase tracking-wider">
-              Contato &amp; Atendimento
+              Formações
             </h3>
-            <ul className="space-y-3.5">
+            <ul className="space-y-2.5">
+              {categories.map((cat) => (
+                <li key={cat.slug}>
+                  <Link
+                    href={`/cursos/${cat.slug}`}
+                    className="text-sm text-slate-300 hover:text-[var(--gold-light)] transition-colors flex items-center gap-2 group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] group-hover:scale-125 transition-transform" />
+                    {cat.shortLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Contact & Compliance */}
+          <div>
+            <h3 className="text-white font-bold text-sm mb-5 uppercase tracking-wider">
+              Contato &amp; Conformidade
+            </h3>
+            <ul className="space-y-3 mb-5">
               {contactItems.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <li key={item.label} className="flex items-start gap-3">
+                  <li key={item.label} className="flex items-start gap-2.5">
                     <Icon
-                      className="w-4 h-4 text-[var(--mint)] mt-0.5 flex-shrink-0"
+                      className="w-4 h-4 text-[var(--gold)] mt-0.5 flex-shrink-0"
                       aria-hidden="true"
                     />
                     <div>
@@ -148,7 +170,7 @@ export default function Footer() {
                               ? "noopener noreferrer"
                               : undefined
                           }
-                          className="text-sm text-slate-200 hover:text-[var(--mint)] transition-colors"
+                          className="text-sm text-slate-200 hover:text-[var(--gold-light)] transition-colors"
                         >
                           {item.value}
                         </a>
@@ -160,42 +182,20 @@ export default function Footer() {
                 );
               })}
             </ul>
-          </div>
 
-          {/* Compliance */}
-          <div>
-            <h3 className="text-white font-bold text-sm mb-5 uppercase tracking-wider">
-              Conformidade Acadêmica
-            </h3>
-            <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-              <div className="flex items-center gap-2 mb-2.5">
+            <div className="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div className="flex items-center gap-2 mb-1.5">
                 <ShieldCheck
-                  className="w-4 h-4 text-[var(--mint)]"
+                  className="w-4 h-4 text-[var(--gold)]"
                   aria-hidden="true"
                 />
                 <p className="text-xs font-bold text-white">
                   Aviso Institucional
                 </p>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-[11px] text-slate-300 leading-relaxed">
                 {siteConfig.institutionalNotice}
               </p>
-            </div>
-
-            <div className="mt-4 space-y-2">
-              {[
-                "Aproveitamento de estudos conforme análise",
-                "Validade conforme a legislação aplicável",
-                "Suporte pedagógico dedicado",
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-2 text-xs text-slate-300"
-                >
-                  <span className="w-1.5 h-1.5 bg-[var(--mint)] rounded-full flex-shrink-0" />
-                  {item}
-                </div>
-              ))}
             </div>
           </div>
         </div>

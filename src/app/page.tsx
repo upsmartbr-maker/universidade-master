@@ -6,6 +6,7 @@ import DifferentialsSection from "@/components/DifferentialsSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import EnrollmentForm from "@/components/EnrollmentForm";
 import FaqSection from "@/components/FaqSection";
+import CtaBannerSection from "@/components/CtaBannerSection";
 import Footer from "@/components/Footer";
 
 export default function HomePage() {
@@ -20,6 +21,7 @@ export default function HomePage() {
         <TestimonialsSection />
         <EnrollmentForm />
         <FaqSection />
+        <CtaBannerSection />
       </main>
       <Footer />
     </>

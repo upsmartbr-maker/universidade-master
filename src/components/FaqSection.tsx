@@ -14,17 +14,17 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="py-16 sm:py-20 bg-white border-t border-slate-100"
+      className="py-14 sm:py-16 bg-white border-t border-slate-200/70"
       aria-labelledby="faq-titulo"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold-ink)] mb-2">
             Dúvidas frequentes
           </p>
           <h2
             id="faq-titulo"
-            className="text-2xl sm:text-4xl font-extrabold text-[var(--text)] tracking-tight mb-3"
+            className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0B1437] tracking-tight mb-3"
           >
             Perguntas Frequentes
           </h2>
@@ -43,7 +43,7 @@ export default function FaqSection() {
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 bg-[var(--surface)] overflow-hidden"
+                className="rounded-xl border border-slate-200 bg-[var(--surface)] overflow-hidden"
               >
                 <h3>
                   <button
@@ -52,11 +52,11 @@ export default function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-bold text-sm sm:text-base text-[var(--text)] hover:bg-white transition-colors"
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-bold text-sm sm:text-base text-[#0B1437] hover:bg-white transition-colors"
                   >
                     <span>{item.question}</span>
                     <ChevronDown
-                      className={`w-5 h-5 flex-shrink-0 text-[var(--violet)] transition-transform duration-200 ${
+                      className={`w-5 h-5 flex-shrink-0 text-[var(--gold-ink)] transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                       aria-hidden="true"

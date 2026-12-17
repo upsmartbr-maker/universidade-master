@@ -95,12 +95,14 @@ export default function DifferentialsSection() {
               className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
             >
               <div>
-                <h3 className="font-serif-display text-lg font-bold text-[#0B1437] mb-1.5">
-                  {pillar.title}
-                </h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed mb-4">
-                  {pillar.description}
-                </p>
+                <div className="xl:min-h-[88px] mb-3">
+                  <h3 className="font-serif-display text-lg font-bold text-[#0B1437] leading-snug mb-1.5">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-[var(--muted)] leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
 
                 <div className="relative h-32 w-full rounded-xl overflow-hidden border border-slate-200 mb-4">
                   <Image
@@ -141,13 +143,15 @@ export default function DifferentialsSection() {
           {/* 4th card: Direct WhatsApp QR Code + Institutional Regularity */}
           <article className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
             <div>
-              <h3 className="font-serif-display text-lg font-bold text-[#0B1437] mb-1.5">
-                Atendimento Direto
-              </h3>
-              <p className="text-xs text-[var(--muted)] leading-relaxed mb-4">
-                Escaneie o QR Code ou clique abaixo para tirar dúvidas sobre
-                aproveitamento e documentação.
-              </p>
+              <div className="xl:min-h-[88px] mb-3">
+                <h3 className="font-serif-display text-lg font-bold text-[#0B1437] leading-snug mb-1.5">
+                  Atendimento Direto
+                </h3>
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
+                  Escaneie o QR Code ou clique abaixo para tirar dúvidas sobre
+                  aproveitamento e documentação.
+                </p>
+              </div>
 
               <div className="bg-white rounded-xl border border-slate-200 p-3 flex flex-col items-center justify-center mb-4">
                 <Image
