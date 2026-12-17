@@ -6,8 +6,9 @@ import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
-  ArrowRight,
+  GraduationCap,
   MessageCircle,
+  ArrowRight,
 } from "lucide-react";
 import { HERO_SLIDES } from "@/data/hero-slides";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -90,9 +91,8 @@ export default function HeroCarousel() {
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-[46vh] min-h-[340px] max-h-[430px] sm:h-[54vh] sm:min-h-[390px] sm:max-h-[500px] lg:h-[56vh] lg:min-h-[410px] lg:max-h-[520px] overflow-hidden bg-[#0B1437] text-white"
+      className="relative w-full h-[45vh] min-h-[340px] max-h-[420px] sm:h-[50vh] sm:min-h-[380px] sm:max-h-[460px] lg:h-[54vh] lg:min-h-[400px] lg:max-h-[490px] overflow-hidden bg-[#0B1437] text-white"
     >
-      {/* Slides */}
       {HERO_SLIDES.map((slide, index) => {
         const isActive = index === current;
         const HeadingTag = isActive ? "h1" : "h2";
@@ -104,44 +104,75 @@ export default function HeroCarousel() {
             aria-roledescription="slide"
             aria-label={`Slide ${index + 1} de ${total}: ${slide.titulo}`}
             aria-hidden={!isActive}
-            className={`absolute inset-0 transition-opacity duration-700 ${
+            className={`absolute inset-0 transition-opacity duration-500 ${
               isActive
                 ? "opacity-100 z-10 pointer-events-auto"
                 : "opacity-0 z-0 pointer-events-none"
             }`}
           >
-            <Image
-              src={slide.imagem}
-              alt={slide.alt}
-              fill
-              sizes="100vw"
-              priority={index === 0}
-              loading={index === 0 ? "eager" : "lazy"}
-              className="object-cover object-center"
-            />
+            {/* Right-side photographic panel on desktop, full-bleed on mobile */}
+            <div className="absolute inset-0 md:left-[38%] lg:left-[42%]">
+              <Image
+                src={slide.imagem}
+                alt={slide.alt}
+                fill
+                sizes="(min-width: 768px) 60vw, 100vw"
+                priority={index === 0}
+                loading={index === 0 ? "eager" : "lazy"}
+                className="object-cover object-center"
+              />
+              {/* Mobile legibility overlay */}
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-[#0B1437]/95 via-[#0B1437]/85 to-[#0B1437]/55 md:from-[#0B1437]/85 md:via-[#0B1437]/30 md:to-transparent"
+                aria-hidden="true"
+              />
+            </div>
 
-            {/* Dark gradient overlay for WCAG AA contrast */}
+            {/* Curved Navy + Gold Sweep on Desktop/Tablet */}
             <div
-              className="absolute inset-0 bg-gradient-to-r from-[#0B1437]/95 via-[#0B1437]/80 to-[#4C1D95]/55"
+              className="hidden md:block absolute inset-y-0 left-0 w-[56%] lg:w-[54%] bg-[#0B1437]"
               aria-hidden="true"
             />
-            <div
-              className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1437]/90 to-transparent"
+            <svg
+              viewBox="0 0 180 500"
+              preserveAspectRatio="none"
               aria-hidden="true"
-            />
+              className="hidden md:block absolute inset-y-0 left-[44%] lg:left-[43%] h-full w-32 lg:w-44 pointer-events-none"
+            >
+              <path
+                d="M0,0 L120,0 C40,165 35,345 110,500 L0,500 Z"
+                fill="#0B1437"
+              />
+              <path
+                d="M120,0 C40,165 35,345 110,500"
+                fill="none"
+                stroke="#E0A326"
+                strokeWidth="7"
+              />
+            </svg>
 
-            {/* Content */}
-            <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-16 lg:px-16 flex items-center pb-8 sm:pb-10">
-              <div className="max-w-2xl">
-                <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--mint)] mb-2.5">
-                  {siteConfig.tagline}
-                </p>
+            {/* Subtle Crest Watermark Badge on right corner (desktop) */}
+            <div
+              className="hidden lg:flex absolute right-8 bottom-14 z-10 flex-col items-center justify-center w-28 h-28 rounded-full bg-[#0B1437]/80 border-2 border-[var(--gold)]/80 backdrop-blur-sm shadow-2xl"
+              aria-hidden="true"
+            >
+              <GraduationCap className="w-9 h-9 text-[var(--gold)] mb-1" />
+              <span className="text-[10px] font-bold tracking-widest text-white uppercase font-serif-display">
+                Master
+              </span>
+            </div>
 
-                <HeadingTag className="text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.12] tracking-tight text-white max-w-2xl">
-                  {slide.titulo}
+            {/* Foreground Text Content */}
+            <div className="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-14 lg:px-16 flex items-center pb-8 sm:pb-10">
+              <div className="max-w-lg lg:max-w-xl">
+                <HeadingTag className="font-serif-display text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.15] tracking-tight text-white">
+                  {slide.tituloPrefixo}{" "}
+                  <span className="text-[var(--gold-light)]">
+                    {slide.tituloDestaque}
+                  </span>
                 </HeadingTag>
 
-                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-lg">
                   {slide.subtitulo}
                 </p>
 
@@ -149,10 +180,10 @@ export default function HeroCarousel() {
                   <Link
                     href={slide.linkBotao}
                     tabIndex={isActive ? 0 : -1}
-                    className="inline-flex items-center gap-2 bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold text-sm sm:text-base px-5 sm:px-6 py-3 rounded-xl shadow-lg transition-colors"
+                    className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg transition-colors"
                   >
+                    <GraduationCap className="w-4 h-4" aria-hidden="true" />
                     {slide.textoBotao}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
 
                   <a
@@ -160,10 +191,14 @@ export default function HeroCarousel() {
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={isActive ? 0 : -1}
-                    className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base px-4 sm:px-5 py-3 rounded-xl backdrop-blur-sm transition-colors"
+                    className="inline-flex items-center gap-2 bg-[#0B1437]/85 hover:bg-[#132559] border border-white/30 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-3 rounded-xl transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4 text-[var(--mint)]" aria-hidden="true" />
+                    <MessageCircle
+                      className="w-4 h-4 text-[var(--gold)]"
+                      aria-hidden="true"
+                    />
                     Falar no WhatsApp
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -172,12 +207,12 @@ export default function HeroCarousel() {
         );
       })}
 
-      {/* Prev / Next arrows (desktop & tablet) */}
+      {/* Prev / Next arrows */}
       <button
         type="button"
         onClick={prev}
         aria-label="Slide anterior"
-        className="hidden sm:flex absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#0B1437]/70 hover:bg-[#0B1437] border border-white/20 text-white items-center justify-center transition-colors"
+        className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B1437]/80 hover:bg-[#0B1437] border border-[var(--gold)]/40 text-white items-center justify-center transition-colors"
       >
         <ChevronLeft className="w-5 h-5" aria-hidden="true" />
       </button>
@@ -186,14 +221,14 @@ export default function HeroCarousel() {
         type="button"
         onClick={next}
         aria-label="Próximo slide"
-        className="hidden sm:flex absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#0B1437]/70 hover:bg-[#0B1437] border border-white/20 text-white items-center justify-center transition-colors"
+        className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B1437]/80 hover:bg-[#0B1437] border border-[var(--gold)]/40 text-white items-center justify-center transition-colors"
       >
         <ChevronRight className="w-5 h-5" aria-hidden="true" />
       </button>
 
       {/* Indicators */}
       <div
-        className="absolute bottom-10 sm:bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
+        className="absolute bottom-10 sm:bottom-11 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
         role="group"
         aria-label="Selecionar slide"
       >
@@ -208,7 +243,7 @@ export default function HeroCarousel() {
               aria-current={isActive ? "true" : undefined}
               className={`h-2.5 rounded-full transition-all ${
                 isActive
-                  ? "w-7 bg-[var(--mint)]"
+                  ? "w-7 bg-[var(--gold)]"
                   : "w-2.5 bg-white/45 hover:bg-white/75"
               }`}
             />

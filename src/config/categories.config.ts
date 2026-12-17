@@ -16,6 +16,8 @@ export interface CategoryConfig {
   catalogKey: string;
   /** Rótulo de exibição (centralizado para facilitar renomeações futuras) */
   label: string;
+  /** Rótulo curto para a barra horizontal de acesso rápido */
+  shortLabel: string;
   /** Descrição curta exibida nos cards e cabeçalho da categoria */
   shortDescription: string;
   /** Nome do ícone Lucide */
@@ -119,6 +121,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "evolucao-progressao",
     catalogKey: "CURSOS DE EVOLUÇÃO / PROGRESSÃO FUNCIONAL",
     label: "Cursos de Evolução / Progressão Funcional",
+    shortLabel: "Progressão Funcional",
     shortDescription:
       "Capacitação voltada ao crescimento na carreira pública ou privada.",
     icon: "TrendingUp",
@@ -129,6 +132,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "aperfeicoamento",
     catalogKey: "CURSOS DE APERFEICOAMENTO OU ATUALIZACAO",
     label: "Cursos de Aperfeiçoamento ou Atualização",
+    shortLabel: "Aperfeiçoamento",
     shortDescription:
       "Atualização profissional e complementação de competências.",
     icon: "RefreshCw",
@@ -139,6 +143,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "ensino-medio",
     catalogKey: "ENSINO MÉDIO",
     label: "Ensino Médio (Aceleração / EJA)",
+    shortLabel: "Ensino Médio (EJA)",
     shortDescription: "Conclua o Ensino Médio com aceleração e flexibilidade.",
     icon: "BookOpen",
     order: 3,
@@ -149,6 +154,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     catalogKey: "CURSOS TÉCNICOS",
     // TODO: Confirmar rótulo público final: "Cursos Técnicos" ou "Cursos Profissionalizantes"
     label: "Cursos Técnicos",
+    shortLabel: "Cursos Técnicos",
     shortDescription:
       "Formação técnica profissional com validade conforme a legislação.",
     icon: "Wrench",
@@ -159,6 +165,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "sequencial",
     catalogKey: "CURSOS SEQUENCIAIS",
     label: "Cursos Sequenciais",
+    shortLabel: "Sequenciais",
     shortDescription: "Formação de nível superior com duração reduzida.",
     icon: "Layers",
     order: 5,
@@ -168,6 +175,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "tecnologo",
     catalogKey: "CURSOS SUPERIORES DE TECNOLOGIA (TECNÓLOGOS)",
     label: "Cursos Superiores de Tecnologia (Tecnólogos)",
+    shortLabel: "Tecnólogos",
     shortDescription:
       "Graduação tecnológica com foco prático e mercado de trabalho.",
     icon: "Cpu",
@@ -178,6 +186,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "bacharelado",
     catalogKey: "CURSOS SUPERIORES DE BACHARELADO",
     label: "Cursos Superiores de Bacharelado",
+    shortLabel: "Bacharelado",
     shortDescription:
       "Graduação completa nas mais diversas áreas do conhecimento.",
     icon: "GraduationCap",
@@ -188,6 +197,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "licenciatura",
     catalogKey: "CURSOS SUPERIORES DE LICENCIATURA",
     label: "Cursos Superiores de Licenciatura",
+    shortLabel: "Licenciatura",
     shortDescription: "Formação de professores para a educação básica.",
     icon: "Users",
     order: 8,
@@ -197,6 +207,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     legacyId: "pos-graduacao",
     catalogKey: "PÓS-GRADUAÇÃO E MBA",
     label: "Pós-Graduação e MBA",
+    shortLabel: "Pós e MBA",
     shortDescription: "Especialização e MBA para impulsionar sua carreira.",
     icon: "Award",
     order: 9,

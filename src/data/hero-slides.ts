@@ -1,6 +1,8 @@
 export interface HeroSlide {
   id: string;
   titulo: string;
+  tituloPrefixo: string;
+  tituloDestaque: string;
   subtitulo: string;
   imagem: string;
   alt: string;
@@ -11,43 +13,51 @@ export interface HeroSlide {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "profissionalizante-ao-mba",
-    titulo: "Do Profissionalizante ao MBA, em menos tempo",
+    titulo: "Do Profissionalizante ao MBA, em menos tempo.",
+    tituloPrefixo: "Do Profissionalizante ao MBA,",
+    tituloDestaque: "em menos tempo.",
     subtitulo:
-      "Formação acelerada com aproveitamento de estudos para você avançar na carreira.",
+      "Formação acadêmica com aproveitamento de estudos para você avançar na carreira.",
     imagem: "/banners/banner-1.webp",
-    alt: "Ilustração institucional representando formação do Profissionalizante ao MBA",
-    textoBotao: "Ver todos os cursos",
+    alt: "Mesa clássica de biblioteca universitária com livros abertos e luminária dourada",
+    textoBotao: "Conheça Nossas Formações",
     linkBotao: "/#categorias",
   },
   {
     id: "aproveite-estudos",
-    titulo: "Aproveite o que você já estudou",
+    titulo: "Aproveite o que você já estudou.",
+    tituloPrefixo: "Aproveite o que você",
+    tituloDestaque: "já estudou.",
     subtitulo:
       "Transforme disciplinas cursadas e experiência profissional em avanço acadêmico.",
     imagem: "/banners/banner-2.webp",
-    alt: "Ilustração representando aceleração acadêmica e aproveitamento de estudos",
-    textoBotao: "Simular meu aproveitamento",
+    alt: "Profissional estudando com notebook e livros em biblioteca moderna",
+    textoBotao: "Simular Meu Aproveitamento",
     linkBotao: "/#inscricao",
   },
   {
     id: "servidores-carreira",
-    titulo: "Servidores: avance na carreira",
+    titulo: "Servidores: avance na carreira.",
+    tituloPrefixo: "Servidores: avance",
+    tituloDestaque: "na carreira.",
     subtitulo:
       "Cursos voltados à progressão funcional e qualificação no serviço público.",
     imagem: "/banners/banner-3.webp",
-    alt: "Ilustração representando progressão funcional para servidores públicos",
-    textoBotao: "Cursos de progressão funcional",
-    // TODO: Se cadastrar cursos diretamente em "evolucao-progressao", manter; enquanto estiver vazio, a página exibe orientação e atalhos para Aperfeiçoamento e Pós-Graduação.
+    alt: "Profissionais adultos sorrindo em átrio universitário moderno",
+    textoBotao: "Progressão Funcional",
+    // TODO: Cadastrar cursos diretamente em "evolucao-progressao" no catálogo ou ajustar destino deste slide.
     linkBotao: "/cursos/evolucao-progressao",
   },
   {
     id: "conclua-ensino-medio",
-    titulo: "Conclua o Ensino Médio e siga em frente",
+    titulo: "Conclua o Ensino Médio e siga em frente.",
+    tituloPrefixo: "Conclua o Ensino Médio",
+    tituloDestaque: "e siga em frente.",
     subtitulo:
       "EJA e aceleração escolar para abrir caminho à faculdade ou ao curso técnico.",
     imagem: "/banners/banner-4.webp",
-    alt: "Ilustração representando conclusão do Ensino Médio por EJA e aceleração",
-    textoBotao: "Ver EJA e aceleração",
+    alt: "Notebook e livros acadêmicos empilhados sobre mesa de madeira",
+    textoBotao: "Ver EJA e Aceleração",
     linkBotao: "/cursos/ensino-medio",
   },
 ];
