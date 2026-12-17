@@ -120,3 +120,16 @@ CREATE INDEX IF NOT EXISTS idx_certificates_code
 
 CREATE INDEX IF NOT EXISTS idx_certificates_issued_at
   ON certificates (issued_at DESC);
+
+-- 7. Configurações institucionais e redes sociais editáveis no /admin
+CREATE TABLE IF NOT EXISTS site_settings (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  about_us_text TEXT NOT NULL DEFAULT '',
+  lgpd_text TEXT NOT NULL DEFAULT '',
+  social_instagram TEXT NOT NULL DEFAULT '',
+  social_facebook TEXT NOT NULL DEFAULT '',
+  social_linkedin TEXT NOT NULL DEFAULT '',
+  social_tiktok TEXT NOT NULL DEFAULT '',
+  social_kwai TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

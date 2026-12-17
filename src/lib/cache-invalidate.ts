@@ -7,3 +7,8 @@ export function invalidateCatalogCache() {
   revalidatePath("/cursos/[categoria]/[curso]", "page");
   revalidatePath("/sitemap.xml");
 }
+
+export function invalidateSiteSettingsCache() {
+  revalidateTag("site-settings", { expire: 0 });
+  revalidatePath("/", "layout");
+}

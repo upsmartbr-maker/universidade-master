@@ -11,6 +11,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${siteConfig.siteUrl}/validar`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     ...categories.map((cat) => ({
       url: `${siteConfig.siteUrl}/cursos/${cat.slug}`,
       changeFrequency: "weekly" as const,

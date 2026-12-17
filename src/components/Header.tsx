@@ -12,6 +12,7 @@ import {
   Phone,
   ChevronDown,
   ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
@@ -232,15 +233,16 @@ export default function Header({
 
             {/* Right CTA */}
             <div className="hidden lg:flex items-center gap-2.5">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 border border-[#15803D]/30 bg-emerald-50 hover:bg-emerald-100 text-[#166534] text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors"
+              <Link
+                href="/validar"
+                className="inline-flex items-center gap-1.5 border border-[#0B1437]/20 bg-slate-50 hover:bg-amber-50 hover:border-[var(--gold)] text-[#0B1437] text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                WhatsApp
-              </a>
+                <ShieldCheck
+                  className="w-4 h-4 text-[var(--gold-ink)]"
+                  aria-hidden="true"
+                />
+                Validar Diploma
+              </Link>
               <Link
                 href="/#inscricao"
                 className="inline-flex items-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition-colors"
@@ -316,16 +318,17 @@ export default function Header({
                   Escolher meu curso
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/validar"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full border border-[#15803D]/30 bg-emerald-50 text-[#166534] py-3 rounded-xl font-semibold text-sm"
+                  className="flex items-center justify-center gap-2 w-full border border-[#0B1437]/20 bg-slate-50 hover:bg-amber-50 text-[#0B1437] py-3 rounded-xl font-semibold text-sm transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  Fale no WhatsApp
-                </a>
+                  <ShieldCheck
+                    className="w-4 h-4 text-[var(--gold-ink)]"
+                    aria-hidden="true"
+                  />
+                  Validar Diploma
+                </Link>
               </div>
             </nav>
           </div>

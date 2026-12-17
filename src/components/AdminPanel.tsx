@@ -30,8 +30,10 @@ import {
   ArrowDown,
   Award,
   RotateCcw,
+  Globe,
 } from "lucide-react";
 import AdminCertificatesTab from "@/components/AdminCertificatesTab";
+import AdminSettingsTab from "@/components/AdminSettingsTab";
 import { CATEGORIES_CONFIG } from "@/config/categories.config";
 import type { AdminCourseRecord, AdminOrderRecord } from "@/lib/courses-repo";
 import { formatPriceBRL } from "@/lib/slugify";
@@ -662,7 +664,7 @@ function CourseForm({
 export default function AdminPanel() {
   const [session, setSession] = useState<SessionStatus | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "courses" | "orders" | "certificates"
+    "courses" | "orders" | "certificates" | "settings"
   >("courses");
 
   const [courses, setCourses] = useState<AdminCourseRecord[]>([]);
@@ -989,6 +991,18 @@ export default function AdminPanel() {
             >
               <Award className="w-4 h-4" />
               Certificados & Templates
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                activeTab === "settings"
+                  ? "bg-[#0B1437] text-[var(--gold)]"
+                  : "bg-white border border-slate-200 text-[#0B1437]"
+              }`}
+            >
+              <Globe className="w-4 h-4" />
+              Rodapé, LGPD &amp; Redes
             </button>
           </div>
 
@@ -1363,6 +1377,11 @@ export default function AdminPanel() {
         {/* ── TAB 3: CERTIFICATES & TEMPLATES ───────────── */}
         {activeTab === "certificates" && session.databaseConfigured && (
           <AdminCertificatesTab onCertificateChange={loadData} />
+        )}
+
+        {/* ── TAB 4: FOOTER, LGPD & SOCIAL LINKS ────────── */}
+        {activeTab === "settings" && session.databaseConfigured && (
+          <AdminSettingsTab />
         )}
       </div>
     </div>
