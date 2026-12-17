@@ -1,78 +1,186 @@
-import { Zap, Award, RefreshCw, Layers } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { Check, ArrowRight, MessageCircle } from "lucide-react";
+import { getTotalCatalogCoursesCount } from "@/config/categories.config";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { siteConfig } from "@/config/site.config";
 
-// TODO: Revisar textos finais de diferenciais e modalidades com a equipe acadêmica/jurídica
-const DIFFERENTIALS = [
-  {
-    icon: Zap,
-    title: "Aproveitamento de Estudos e Técnico para Graduação",
-    description:
-      "Aceleração acadêmica com aproveitamento de estudos: disciplinas já cursadas e formações técnicas podem reduzir etapas conforme análise do histórico.",
-  },
-  {
-    icon: Award,
-    title: "Formação por Competência e Progressão Funcional",
-    description:
-      "Cursos voltados à progressão funcional e certificação por competência, com validade conforme a legislação aplicável.",
-  },
-  {
-    icon: Layers,
-    title: "Regime de Dependência e Aceleração",
-    description:
-      "Caminhos estruturados para concluir disciplinas pendentes ou avançar na formação com organização e acompanhamento pedagógico.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Reingresso e Transferência Facilitados",
-    description:
-      "Para quem deseja transferir de outra instituição ou retomar estudos interrompidos com análise individual do histórico.",
-  },
-];
-
+// TODO: Revisar textos finais dos pilares educacionais com a equipe acadêmica/jurídica
 export default function DifferentialsSection() {
+  const totalCourses = getTotalCatalogCoursesCount();
+  const whatsappUrl = buildWhatsAppUrl(
+    `Olá! Gostaria de falar com um consultor da ${siteConfig.name}.`
+  );
+
+  const pillars = [
+    {
+      title: "Aceleração & Aproveitamento",
+      description:
+        "Aceleração acadêmica com aproveitamento de estudos e análise do histórico.",
+      image: "/images/pillar-aceleracao.webp",
+      imageAlt: "Profissionais em ambiente universitário moderno",
+      bullets: [
+        "Aproveitamento de disciplinas",
+        "Formação por competência",
+        "Regime de dependência / aceleração",
+        "Técnico para graduação",
+      ],
+      ctaLabel: "Simular Aproveitamento",
+      ctaHref: "/#inscricao",
+      external: false,
+    },
+    {
+      title: "Catálogo Completo",
+      description: `${totalCourses} cursos organizados por nível de formação, do Profissionalizante ao MBA.`,
+      image: "/images/pillar-catalogo.webp",
+      imageAlt: "Livros acadêmicos em mesa de biblioteca",
+      bullets: [
+        "Ensino Médio (EJA)",
+        "Cursos Técnicos",
+        "Tecnólogos, Bacharelado e Licenciatura",
+        "Pós-Graduação, MBA e Aperfeiçoamento",
+      ],
+      ctaLabel: "Explorar Catálogo",
+      ctaHref: "/#categorias",
+      external: false,
+    },
+    {
+      title: "Matrícula & Suporte",
+      description:
+        "Acompanhamento consultivo desde a análise documental até o início das aulas.",
+      image: "/images/pillar-matricula.webp",
+      imageAlt: "Notebook e livros acadêmicos em mesa de estudos",
+      bullets: [
+        "Análise individual do histórico",
+        "Transferência facilitada",
+        "Reingresso para quem parou",
+        "Cursos voltados à progressão funcional",
+      ],
+      ctaLabel: "Iniciar Matrícula",
+      ctaHref: "/#inscricao",
+      external: false,
+    },
+  ];
+
   return (
     <section
       id="diferenciais"
-      className="py-16 sm:py-20 bg-white border-t border-slate-100"
+      className="py-12 sm:py-16 bg-white border-y border-slate-200/70"
       aria-labelledby="diferenciais-titulo"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">
-            Modalidades de aceleração
-          </p>
-          <h2
-            id="diferenciais-titulo"
-            className="text-2xl sm:text-4xl font-extrabold text-[var(--text)] tracking-tight mb-3"
-          >
-            Nossos Diferenciais
-          </h2>
-          <p className="text-[var(--muted)] text-base sm:text-lg max-w-2xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold-ink)] mb-1">
+              Modalidades e serviços acadêmicos
+            </p>
+            <h2
+              id="diferenciais-titulo"
+              className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0B1437]"
+            >
+              Diferenciais para sua Jornada
+            </h2>
+          </div>
+          <p className="text-sm text-[var(--muted)] max-w-md">
             Formação com validade conforme a legislação aplicável e atendimento
-            orientado para o seu objetivo profissional.
+            orientado ao seu objetivo.
           </p>
         </div>
 
-        {/* Máximo de 4 cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {DIFFERENTIALS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="group rounded-2xl border border-slate-200/80 bg-[var(--surface)] p-6 hover:bg-white hover:shadow-lg hover:border-[var(--violet)]/30 transition-all duration-200"
-              >
-                <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-[#0B1437] to-[#4C1D95] text-[var(--mint)] shadow-sm mb-4">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <h3 className="text-base font-bold text-[var(--text)] leading-snug mb-2">
-                  {item.title}
+        {/* 4-column rich pillars grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          {pillars.map((pillar) => (
+            <article
+              key={pillar.title}
+              className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div>
+                <h3 className="font-serif-display text-lg font-bold text-[#0B1437] mb-1.5">
+                  {pillar.title}
                 </h3>
-                <p className="text-sm text-[var(--muted)] leading-relaxed">
-                  {item.description}
+                <p className="text-xs text-[var(--muted)] leading-relaxed mb-4">
+                  {pillar.description}
                 </p>
+
+                <div className="relative h-32 w-full rounded-xl overflow-hidden border border-slate-200 mb-4">
+                  <Image
+                    src={pillar.image}
+                    alt={pillar.imageAlt}
+                    fill
+                    sizes="(min-width: 1280px) 280px, (min-width: 640px) 45vw, 100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+
+                <ul className="space-y-2 mb-5">
+                  {pillar.bullets.map((b) => (
+                    <li
+                      key={b}
+                      className="flex items-start gap-2 text-xs font-medium text-[var(--text)]"
+                    >
+                      <Check
+                        className="w-3.5 h-3.5 text-[var(--gold-ink)] mt-0.5 flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            );
-          })}
+
+              <Link
+                href={pillar.ctaHref}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#0B1437] hover:bg-[#132559] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors"
+              >
+                {pillar.ctaLabel}
+                <ArrowRight className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+
+          {/* 4th card: Direct WhatsApp QR Code + Institutional Regularity */}
+          <article className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <h3 className="font-serif-display text-lg font-bold text-[#0B1437] mb-1.5">
+                Atendimento Direto
+              </h3>
+              <p className="text-xs text-[var(--muted)] leading-relaxed mb-4">
+                Escaneie o QR Code ou clique abaixo para tirar dúvidas sobre
+                aproveitamento e documentação.
+              </p>
+
+              <div className="bg-white rounded-xl border border-slate-200 p-3 flex flex-col items-center justify-center mb-4">
+                <Image
+                  src="/images/whatsapp-qr.svg"
+                  alt={`QR Code para iniciar atendimento via WhatsApp da ${siteConfig.name}`}
+                  width={120}
+                  height={120}
+                  className="w-28 h-28"
+                />
+                <span className="mt-1.5 text-[11px] font-semibold text-[#0B1437]">
+                  {siteConfig.whatsappDisplay}
+                </span>
+              </div>
+
+              <p className="text-[11px] text-[var(--muted)] leading-relaxed mb-5">
+                Atendimento: {siteConfig.hours}
+              </p>
+            </div>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#0B1437] hover:bg-[#132559] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors"
+            >
+              <MessageCircle
+                className="w-3.5 h-3.5 text-[var(--gold)]"
+                aria-hidden="true"
+              />
+              Falar com Consultor
+              <ArrowRight className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden="true" />
+            </a>
+          </article>
         </div>
       </div>
     </section>

@@ -1,8 +1,8 @@
 import Header from "@/components/Header";
 import HeroCarousel from "@/components/HeroCarousel";
 import CategoriesSection from "@/components/CategoriesSection";
+import FormationsAndTracksSection from "@/components/FormationsAndTracksSection";
 import DifferentialsSection from "@/components/DifferentialsSection";
-import HowItWorksSection from "@/components/HowItWorksSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import EnrollmentForm from "@/components/EnrollmentForm";
 import FaqSection from "@/components/FaqSection";
@@ -15,8 +15,8 @@ export default function HomePage() {
       <main>
         <HeroCarousel />
         <CategoriesSection />
+        <FormationsAndTracksSection />
         <DifferentialsSection />
-        <HowItWorksSection />
         <TestimonialsSection />
         <EnrollmentForm />
         <FaqSection />
