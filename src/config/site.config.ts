@@ -24,4 +24,8 @@ export const siteConfig = {
   // TODO: Revisar frase de rodapé/resumo institucional após validação jurídica
   footerSummary:
     "Formação acadêmica do Profissionalizante ao MBA, com aceleração por aproveitamento de estudos e foco na sua trajetória profissional.",
+  // TODO: Preencher chave Pix oficial da instituição (ou configurar NEXT_PUBLIC_PIX_KEY na Vercel)
+  pixKey: process.env.NEXT_PUBLIC_PIX_KEY || "",
+  pixBeneficiary:
+    process.env.NEXT_PUBLIC_PIX_BENEFICIARY || "Universidade Master Educação",
 } as const;

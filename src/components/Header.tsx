@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
-import { getVisibleCategories } from "@/config/categories.config";
+import type { CategoryWithCount } from "@/config/categories.config";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
 const NAV_LINKS = [
@@ -26,15 +26,15 @@ const NAV_LINKS = [
   { label: "Contato", href: "/#contato" },
 ];
 
-const VISIBLE_CATEGORIES = getVisibleCategories();
-
-export default function Header() {
+export default function Header({
+  categories = [],
+}: {
+  categories?: CategoryWithCount[];
+}) {
   const [open, setOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  const categories = VISIBLE_CATEGORIES;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -175,26 +175,36 @@ export default function Header() {
 
                 {dropdownOpen && (
                   <div className="absolute left-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-slide-down">
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.slug}
-                        href={`/cursos/${cat.slug}`}
-                        onClick={() => setDropdownOpen(false)}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-amber-50/70 transition-colors group"
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-7 h-7 rounded-lg bg-[#0B1437] text-[var(--gold)] flex items-center justify-center flex-shrink-0">
-                            <CategoryIcon icon={cat.icon} className="w-3.5 h-3.5" />
+                    {categories.length === 0 ? (
+                      <p className="px-3 py-2.5 text-xs text-[var(--muted)]">
+                        Novos cursos com apostilas em preparação. Fale conosco
+                        pelo WhatsApp!
+                      </p>
+                    ) : (
+                      categories.map((cat) => (
+                        <Link
+                          key={cat.slug}
+                          href={`/cursos/${cat.slug}`}
+                          onClick={() => setDropdownOpen(false)}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-amber-50/70 transition-colors group"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-7 h-7 rounded-lg bg-[#0B1437] text-[var(--gold)] flex items-center justify-center flex-shrink-0">
+                              <CategoryIcon
+                                icon={cat.icon}
+                                className="w-3.5 h-3.5"
+                              />
+                            </span>
+                            <span className="text-xs font-semibold text-[var(--text)] truncate group-hover:text-[#0B1437]">
+                              {cat.shortLabel}
+                            </span>
                           </span>
-                          <span className="text-xs font-semibold text-[var(--text)] truncate group-hover:text-[#0B1437]">
-                            {cat.shortLabel}
+                          <span className="text-[11px] font-bold text-[var(--gold-ink)] bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">
+                            {cat.courseCount}
                           </span>
-                        </span>
-                        <span className="text-[11px] font-bold text-[var(--gold-ink)] bg-amber-50 px-2 py-0.5 rounded-full flex-shrink-0">
-                          {cat.courseCount}
-                        </span>
-                      </Link>
-                    ))}
+                        </Link>
+                      ))
+                    )}
                     <div className="mt-1 pt-1 border-t border-slate-100">
                       <Link
                         href="/#categorias"

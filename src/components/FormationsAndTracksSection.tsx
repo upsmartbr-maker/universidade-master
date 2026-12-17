@@ -10,7 +10,10 @@ import {
   Award,
   RefreshCw,
 } from "lucide-react";
-import { getVisibleCategories } from "@/config/categories.config";
+import {
+  CATEGORIES_CONFIG,
+  type CategoryWithCount,
+} from "@/config/categories.config";
 
 const TRACK_STEPS = [
   {
@@ -45,8 +48,17 @@ const TRACK_STEPS = [
   },
 ];
 
-export default function FormationsAndTracksSection() {
-  const categories = getVisibleCategories();
+export default function FormationsAndTracksSection({
+  categories = [],
+}: {
+  categories?: CategoryWithCount[];
+}) {
+  const displayList =
+    categories.length > 0
+      ? categories
+      : CATEGORIES_CONFIG.filter(
+          (c) => c.slug !== "evolucao-progressao" && c.slug !== "sequenciais"
+        );
 
   return (
     <section
@@ -70,7 +82,7 @@ export default function FormationsAndTracksSection() {
             <div className="p-6 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
               <div className="sm:col-span-7 flex flex-col justify-between h-full">
                 <ul className="space-y-2.5 mb-5">
-                  {categories.map((cat) => (
+                  {displayList.map((cat) => (
                     <li key={cat.slug}>
                       <Link
                         href={`/cursos/${cat.slug}`}

@@ -6,12 +6,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CourseDirectory from "@/components/CourseDirectory";
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { CATEGORIES_CONFIG, findCategory } from "@/config/categories.config";
 import {
-  CATEGORIES_CONFIG,
-  findCategory,
-  getCategoryCourseCount,
-} from "@/config/categories.config";
-import { queryCategoryCourses } from "@/lib/catalog-query";
+  getPublicCategoriesWithCounts,
+  queryPublicCourses,
+} from "@/lib/courses-repo";
 import { siteConfig } from "@/config/site.config";
 
 export function generateStaticParams() {
@@ -34,8 +33,12 @@ export async function generateMetadata({
     };
   }
 
-  const count = getCategoryCourseCount(cat);
-  const countText = count > 0 ? ` (${count} cursos)` : "";
+  const query = await queryPublicCourses({
+    categorySlug: cat.slug,
+    page: 1,
+    limit: 1,
+  });
+  const countText = query.total > 0 ? ` (${query.total} cursos)` : "";
 
   return {
     title: `${cat.label}${countText}`,
@@ -61,17 +64,18 @@ export default async function CategoryCoursesPage({
     notFound();
   }
 
-  const initial = queryCategoryCourses({
-    slug: cat.slug,
-    page: 1,
-    limit: 24,
-  });
-
-  const totalCount = getCategoryCourseCount(cat);
+  const [initial, categories] = await Promise.all([
+    queryPublicCourses({
+      categorySlug: cat.slug,
+      page: 1,
+      limit: 24,
+    }),
+    getPublicCategoriesWithCounts(),
+  ]);
 
   return (
     <>
-      <Header />
+      <Header categories={categories} />
       <main className="min-h-[70vh] bg-[var(--surface)]">
         {/* Category Header */}
         <section className="bg-gradient-to-br from-[#0B1437] via-[#0F1E4D] to-[#132559] text-white py-10 sm:py-14 border-b-4 border-[var(--gold)]">
@@ -98,10 +102,10 @@ export default async function CategoryCoursesPage({
                 <p className="mt-2 text-sm sm:text-base text-slate-200 max-w-2xl">
                   {cat.shortDescription}
                 </p>
-                {totalCount > 0 && (
+                {initial.total > 0 && (
                   <p className="mt-3 inline-block text-xs font-bold bg-[var(--gold)] text-[#0B1437] px-3 py-1 rounded-full">
-                    {totalCount}{" "}
-                    {totalCount === 1
+                    {initial.total}{" "}
+                    {initial.total === 1
                       ? "curso disponível"
                       : "cursos disponíveis"}
                   </p>
@@ -116,16 +120,16 @@ export default async function CategoryCoursesPage({
           <CourseDirectory
             categorySlug={cat.slug}
             categoryLabel={cat.label}
-            initialItems={initial?.items ?? []}
-            initialTotal={initial?.total ?? 0}
-            initialHasMore={initial?.hasMore ?? false}
-            areas={initial?.areas ?? []}
-            durationsOrWorkloads={initial?.durationsOrWorkloads ?? []}
-            totalCategoryCount={totalCount}
+            initialItems={initial.items}
+            initialTotal={initial.total}
+            initialHasMore={initial.hasMore}
+            areas={initial.areas}
+            durationsOrWorkloads={initial.durationsOrWorkloads}
+            totalCategoryCount={initial.total}
           />
         </section>
       </main>
-      <Footer />
+      <Footer categories={categories} />
     </>
   );
 }

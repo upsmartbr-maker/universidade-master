@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { CoursesProvider } from "@/contexts/CoursesContext";
 import { siteConfig } from "@/config/site.config";
 
 const lora = Lora({
@@ -67,7 +66,7 @@ export default function RootLayout({
       className={`${lora.variable} ${plusJakarta.variable}`}
     >
       <body className="font-sans antialiased bg-[var(--surface)] text-[var(--text)]">
-        <CoursesProvider>{children}</CoursesProvider>
+        {children}
       </body>
     </html>
   );

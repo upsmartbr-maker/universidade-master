@@ -1,13 +1,55 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
-import {
-  getVisibleCategories,
-  getTotalCatalogCoursesCount,
-} from "@/config/categories.config";
+import type { CategoryWithCount } from "@/config/categories.config";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { siteConfig } from "@/config/site.config";
 
-export default function CategoriesSection() {
-  const categories = getVisibleCategories();
-  const totalCourses = getTotalCatalogCoursesCount();
+export default function CategoriesSection({
+  categories,
+}: {
+  categories: CategoryWithCount[];
+}) {
+  const totalCourses = categories.reduce((sum, c) => sum + c.courseCount, 0);
+  const whatsappUrl = buildWhatsAppUrl(
+    `Olá! Gostaria de saber quais cursos e apostilas estão disponíveis na ${siteConfig.name}.`
+  );
+
+  if (categories.length === 0) {
+    return (
+      <section
+        id="categorias"
+        className="relative z-20 -mt-7 sm:-mt-8 pb-10 sm:pb-12"
+        aria-labelledby="categorias-titulo"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h2
+                id="categorias-titulo"
+                className="font-serif-display text-lg sm:text-xl font-bold text-[#0B1437]"
+              >
+                Cursos e Apostilas Digitais
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
+                Estamos atualizando os cursos disponíveis para aquisição direta.
+                Fale com nossa equipe para consultar disponibilidade imediata.
+              </p>
+            </div>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl flex-shrink-0 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              Consultar no WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -24,8 +66,12 @@ export default function CategoriesSection() {
             </h2>
           </div>
 
-          {/* Desktop: sleek horizontal ribbon divided by subtle lines; Mobile: horizontal snap scroll */}
-          <div className="flex lg:grid lg:grid-cols-7 overflow-x-auto lg:overflow-visible snap-x snap-mandatory divide-x divide-slate-200/80">
+          <div
+            className="flex lg:grid overflow-x-auto lg:overflow-visible snap-x snap-mandatory divide-x divide-slate-200/80"
+            style={{
+              gridTemplateColumns: `repeat(${categories.length}, minmax(0, 1fr))`,
+            }}
+          >
             {categories.map((cat) => (
               <Link
                 key={cat.slug}

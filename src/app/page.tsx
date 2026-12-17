@@ -8,22 +8,26 @@ import EnrollmentForm from "@/components/EnrollmentForm";
 import FaqSection from "@/components/FaqSection";
 import CtaBannerSection from "@/components/CtaBannerSection";
 import Footer from "@/components/Footer";
+import { getPublicCategoriesWithCounts } from "@/lib/courses-repo";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const categories = await getPublicCategoriesWithCounts();
+  const totalCourses = categories.reduce((sum, c) => sum + c.courseCount, 0);
+
   return (
     <>
-      <Header />
+      <Header categories={categories} />
       <main>
         <HeroCarousel />
-        <CategoriesSection />
-        <FormationsAndTracksSection />
-        <DifferentialsSection />
+        <CategoriesSection categories={categories} />
+        <FormationsAndTracksSection categories={categories} />
+        <DifferentialsSection totalCourses={totalCourses} />
         <TestimonialsSection />
         <EnrollmentForm />
         <FaqSection />
         <CtaBannerSection />
       </main>
-      <Footer />
+      <Footer categories={categories} />
     </>
   );
 }

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site.config";
-import { getVisibleCategories } from "@/config/categories.config";
+import { getPublicCategoriesWithCounts } from "@/lib/courses-repo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const categories = getVisibleCategories();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const categories = await getPublicCategoriesWithCounts();
 
   return [
     {

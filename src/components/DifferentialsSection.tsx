@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
-import { getTotalCatalogCoursesCount } from "@/config/categories.config";
 import DiplomaValidationCard from "@/components/DiplomaValidationCard";
 
 // TODO: Revisar textos finais dos pilares educacionais com a equipe acadêmica/jurídica
-export default function DifferentialsSection() {
-  const totalCourses = getTotalCatalogCoursesCount();
+export default function DifferentialsSection({
+  totalCourses = 0,
+}: {
+  totalCourses?: number;
+}) {
+  const catalogDesc =
+    totalCourses > 0
+      ? `${totalCourses} cursos disponíveis para aquisição direta, do Profissionalizante ao MBA.`
+      : "Formações com apostilas digitais organizadas do Profissionalizante ao MBA.";
 
   const pillars = [
     {
@@ -26,7 +32,7 @@ export default function DifferentialsSection() {
     },
     {
       title: "Catálogo Completo",
-      description: `${totalCourses} cursos organizados por nível de formação, do Profissionalizante ao MBA.`,
+      description: catalogDesc,
       image: "/images/pillar-catalogo.webp",
       imageAlt: "Livros acadêmicos em mesa de biblioteca",
       bullets: [

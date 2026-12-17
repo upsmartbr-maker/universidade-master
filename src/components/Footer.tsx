@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
-import { getVisibleCategories } from "@/config/categories.config";
+import type { CategoryWithCount } from "@/config/categories.config";
 
 const QUICK_LINKS = [
   { label: "Início", href: "/#inicio" },
@@ -28,8 +28,11 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export default function Footer() {
-  const categories = getVisibleCategories();
+export default function Footer({
+  categories = [],
+}: {
+  categories?: CategoryWithCount[];
+}) {
   const whatsappUrl = buildWhatsAppUrl(
     `Olá! Gostaria de mais informações sobre os cursos da ${siteConfig.name}.`
   );
@@ -127,17 +130,23 @@ export default function Footer() {
               Formações
             </h3>
             <ul className="space-y-2.5">
-              {categories.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/cursos/${cat.slug}`}
-                    className="text-sm text-slate-300 hover:text-[var(--gold-light)] transition-colors flex items-center gap-2 group"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] group-hover:scale-125 transition-transform" />
-                    {cat.shortLabel}
-                  </Link>
+              {categories.length === 0 ? (
+                <li className="text-sm text-slate-400">
+                  Catálogo em atualização
                 </li>
-              ))}
+              ) : (
+                categories.map((cat) => (
+                  <li key={cat.slug}>
+                    <Link
+                      href={`/cursos/${cat.slug}`}
+                      className="text-sm text-slate-300 hover:text-[var(--gold-light)] transition-colors flex items-center gap-2 group"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] group-hover:scale-125 transition-transform" />
+                      {cat.shortLabel}
+                    </Link>
+                  </li>
+                ))
+              )}
             </ul>
           </div>
 

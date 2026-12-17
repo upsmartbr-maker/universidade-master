@@ -1,24 +1,27 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Search,
   Clock,
   BookOpen,
   MessageCircle,
-  ArrowRight,
+  ShoppingBag,
   Loader2,
   RotateCcw,
+  GraduationCap,
 } from "lucide-react";
-import type { Course } from "@/lib/courses-data";
+import type { PublicCourse } from "@/lib/courses-repo";
+import { formatPriceBRL } from "@/lib/slugify";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
 
 interface CourseDirectoryProps {
   categorySlug: string;
   categoryLabel: string;
-  initialItems: Course[];
+  initialItems: PublicCourse[];
   initialTotal: number;
   initialHasMore: boolean;
   areas: string[];
@@ -38,7 +41,7 @@ export default function CourseDirectory({
   durationsOrWorkloads,
   totalCategoryCount,
 }: CourseDirectoryProps) {
-  const [items, setItems] = useState<Course[]>(initialItems);
+  const [items, setItems] = useState<PublicCourse[]>(initialItems);
   const [total, setTotal] = useState(initialTotal);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(1);
@@ -129,7 +132,6 @@ export default function CourseDirectory({
     `Olá! Procuro um curso na categoria "${categoryLabel}" da ${siteConfig.name} e gostaria de ajuda.`
   );
 
-  // Category with 0 courses configured in catalog
   if (totalCategoryCount === 0) {
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
@@ -138,11 +140,12 @@ export default function CourseDirectory({
           aria-hidden="true"
         />
         <h2 className="text-xl font-bold text-[var(--text)] mb-2">
-          Nenhum curso listado nesta categoria no momento
+          Nenhum curso disponível para venda nesta categoria no momento
         </h2>
         <p className="text-sm text-[var(--muted)] max-w-xl mx-auto mb-6">
-          Nossa equipe pedagógica realiza atendimento personalizado para verificar
-          a disponibilidade e o melhor aproveitamento de estudos para o seu caso.
+          Estamos liberando os cursos e apostilas desta categoria
+          gradualmente. Caso precise de atendimento agora, fale com nossa
+          equipe no WhatsApp.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <a
@@ -155,16 +158,10 @@ export default function CourseDirectory({
             Consultar no WhatsApp
           </a>
           <Link
-            href="/cursos/aperfeicoamento"
+            href="/#categorias"
             className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--navy)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
           >
-            Ver Aperfeiçoamento e Atualização
-          </Link>
-          <Link
-            href="/cursos/pos-graduacao-e-mba"
-            className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--navy)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
-          >
-            Ver Pós-Graduação e MBA
+            Ver outras categorias
           </Link>
         </div>
       </div>
@@ -256,8 +253,9 @@ export default function CourseDirectory({
               "Buscando cursos..."
             ) : (
               <>
-                Exibindo <strong className="text-[var(--text)]">{items.length}</strong> de{" "}
-                <strong className="text-[var(--text)]">{total}</strong>{" "}
+                Exibindo{" "}
+                <strong className="text-[var(--text)]">{items.length}</strong>{" "}
+                de <strong className="text-[var(--text)]">{total}</strong>{" "}
                 {total === 1 ? "curso encontrado" : "cursos encontrados"}
               </>
             )}
@@ -313,61 +311,114 @@ export default function CourseDirectory({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {items.map((course) => {
-              const formHref = `/?categoria=${encodeURIComponent(
-                categorySlug
-              )}&curso=${encodeURIComponent(course.name)}#inscricao`;
+              const productHref = `/cursos/${categorySlug}/${course.slug}`;
               const courseWaUrl = buildWhatsAppUrl(
-                `Olá! Tenho interesse no curso "${course.name}" (${categoryLabel}) da ${siteConfig.name}.`
+                `Olá! Tenho interesse em adquirir o material do curso "${course.name}" (${categoryLabel}) na ${siteConfig.name}.`
               );
               const timeInfo = course.duration
                 ? `Duração: ${course.duration}`
                 : course.workload
                 ? `Carga horária: ${course.workload}`
                 : null;
+              const cover = course.images[0];
+              const priceFormatted = formatPriceBRL(course.priceCents);
 
               return (
                 <article
-                  key={`${course.name}-${course.area ?? ""}-${course.workload ?? course.duration ?? ""}`}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  key={course.id}
+                  className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                      <span className="text-[11px] font-semibold text-[#0B1437] bg-amber-50 border border-amber-200/90 px-2.5 py-0.5 rounded-full">
-                        {course.area ?? categoryLabel}
-                      </span>
+                    <Link
+                      href={productHref}
+                      className="block relative aspect-[16/9] w-full bg-[#0B1437] overflow-hidden"
+                    >
+                      {cover ? (
+                        <Image
+                          src={cover.imageUrl}
+                          alt={cover.altText || course.name}
+                          fill
+                          sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                          className="object-cover object-center hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex flex-col items-center justify-center text-white p-4">
+                          <GraduationCap
+                            className="w-9 h-9 text-[var(--gold)] mb-1.5"
+                            aria-hidden="true"
+                          />
+                          <span className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">
+                            {categoryLabel}
+                          </span>
+                        </div>
+                      )}
+                    </Link>
+
+                    <div className="p-5 pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-[11px] font-semibold text-[#0B1437] bg-amber-50 border border-amber-200/90 px-2.5 py-0.5 rounded-full">
+                          {course.area ?? categoryLabel}
+                        </span>
+                        {timeInfo && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--muted)]">
+                            <Clock
+                              className="w-3.5 h-3.5 text-[var(--gold-ink)]"
+                              aria-hidden="true"
+                            />
+                            {timeInfo}
+                          </span>
+                        )}
+                      </div>
+
+                      <Link href={productHref}>
+                        <h2 className="text-base font-bold text-[#0B1437] hover:text-[var(--gold-ink)] leading-snug mb-2 font-sans transition-colors">
+                          {course.name}
+                        </h2>
+                      </Link>
+
+                      {course.shortDescription && (
+                        <p className="text-xs text-[var(--muted)] leading-relaxed line-clamp-2">
+                          {course.shortDescription}
+                        </p>
+                      )}
                     </div>
-
-                    <h2 className="text-base font-bold text-[var(--text)] leading-snug mb-3 font-sans">
-                      {course.name}
-                    </h2>
-
-                    {timeInfo && (
-                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] mb-4">
-                        <Clock className="w-3.5 h-3.5 text-[var(--gold-ink)]" aria-hidden="true" />
-                        {timeInfo}
-                      </p>
-                    )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                    <Link
-                      href={formHref}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors"
-                    >
-                      Quero este curso
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                    <a
-                      href={courseWaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 border border-[#15803D]/30 bg-emerald-50 hover:bg-emerald-100 text-[#166534] font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      WhatsApp
-                    </a>
+                  <div className="px-5 pb-5 pt-3 border-t border-slate-100 space-y-3">
+                    {priceFormatted && (
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[11px] text-[var(--muted)]">
+                          Material completo
+                        </span>
+                        <span className="text-lg font-extrabold text-[#0B1437]">
+                          {priceFormatted}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Link
+                        href={productHref}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                        Adquira já
+                      </Link>
+                      <a
+                        href={courseWaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 border border-[#15803D]/30 bg-emerald-50 hover:bg-emerald-100 text-[#166534] font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors"
+                      >
+                        <MessageCircle
+                          className="w-3.5 h-3.5"
+                          aria-hidden="true"
+                        />
+                        WhatsApp
+                      </a>
+                    </div>
                   </div>
                 </article>
               );
@@ -383,7 +434,10 @@ export default function CourseDirectory({
                 className="inline-flex items-center gap-2 bg-[#0B1437] hover:bg-[#1E293B] disabled:opacity-60 text-white font-bold px-7 py-3 rounded-xl text-sm shadow-sm transition-colors"
               >
                 {loadingMore && (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="w-4 h-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 )}
                 {loadingMore ? "Carregando..." : "Carregar mais cursos"}
               </button>
