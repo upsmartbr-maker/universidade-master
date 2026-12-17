@@ -8,7 +8,7 @@ import {
   Wrench,
   GraduationCap,
   Award,
-  RefreshCw,
+  BookOpenCheck,
 } from "lucide-react";
 import {
   CATEGORIES_CONFIG,
@@ -44,7 +44,7 @@ const TRACK_STEPS = [
     label: "Atualização",
     sub: "Aperfeiçoamento",
     href: "/cursos/aperfeicoamento",
-    icon: RefreshCw,
+    icon: BookOpenCheck,
   },
 ];
 
@@ -80,8 +80,8 @@ export default function FormationsAndTracksSection({
             </div>
 
             <div className="p-6 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-              <div className="sm:col-span-7 flex flex-col justify-between h-full">
-                <ul className="space-y-2.5 mb-5">
+              <div className="sm:col-span-7 flex flex-col justify-center gap-5">
+                <ul className="space-y-2.5">
                   {displayList.map((cat) => (
                     <li key={cat.slug}>
                       <Link

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import type { CategoryWithCount } from "@/config/categories.config";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -45,6 +45,62 @@ export default function CategoriesSection({
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Consultar no WhatsApp
             </a>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (categories.length < 4) {
+    return (
+      <section
+        id="categorias"
+        className="relative z-20 -mt-7 sm:-mt-8 pb-8 sm:pb-10"
+        aria-labelledby="categorias-titulo"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="text-center md:text-left">
+              <h2
+                id="categorias-titulo"
+                className="font-serif-display text-base sm:text-lg font-bold text-[#0B1437]"
+              >
+                Categorias com Cursos Disponíveis
+              </h2>
+              <p className="text-xs text-[var(--muted)] mt-0.5">
+                {totalCourses}{" "}
+                {totalCourses === 1
+                  ? "curso liberado para aquisição imediata"
+                  : "cursos liberados para aquisição imediata"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5">
+              {categories.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={`/cursos/${cat.slug}`}
+                  className="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-amber-50 hover:border-[var(--gold)] px-4 py-2.5 transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-lg bg-[#0B1437] text-[var(--gold)] flex items-center justify-center flex-shrink-0">
+                    <CategoryIcon icon={cat.icon} className="w-4 h-4" />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-xs sm:text-sm font-bold text-[#0B1437] leading-tight">
+                      {cat.shortLabel}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-[var(--gold-ink)]">
+                      {cat.courseCount}{" "}
+                      {cat.courseCount === 1 ? "curso" : "cursos"}
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0B1437] group-hover:translate-x-0.5 transition-all"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

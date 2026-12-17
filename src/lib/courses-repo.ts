@@ -189,6 +189,39 @@ export async function getPublicTotalCoursesCount(): Promise<number> {
   return cats.reduce((sum, c) => sum + c.courseCount, 0);
 }
 
+export async function getPublicFeaturedCourses(
+  limit = 6
+): Promise<PublicCourse[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  if (!isDatabaseConfigured()) {
+    return [];
+  }
+
+  const safeLimit = Math.min(Math.max(limit, 1), 12);
+
+  try {
+    const sql = getSql();
+    const rows = (await sql`
+      SELECT
+        id, category_slug, slug, name, short_description, long_description,
+        duration, workload, area, price_cents
+      FROM courses
+      WHERE status = 'ativo' AND is_for_sale = true
+      ORDER BY updated_at DESC, name ASC
+      LIMIT ${safeLimit}
+    `) as RawCourseRow[];
+
+    const imagesMap = await fetchImagesForCourseIds(rows.map((r) => r.id));
+    return rows.map((r) => toPublicCourse(r, imagesMap));
+  } catch (err) {
+    console.error("Erro ao consultar cursos em destaque no Neon:", err);
+    return [];
+  }
+}
+
 export interface PublicCoursesQueryResult {
   items: PublicCourse[];
   total: number;

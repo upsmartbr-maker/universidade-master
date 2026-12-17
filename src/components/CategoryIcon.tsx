@@ -1,6 +1,6 @@
 import {
   TrendingUp,
-  RefreshCw,
+  BookOpenCheck,
   BookOpen,
   Wrench,
   Layers,
@@ -13,7 +13,7 @@ import type { CategoryConfig } from "@/config/categories.config";
 
 const ICON_MAP: Record<CategoryConfig["icon"], React.ElementType> = {
   TrendingUp,
-  RefreshCw,
+  BookOpenCheck,
   BookOpen,
   Wrench,
   Layers,

@@ -23,7 +23,7 @@ export interface CategoryConfig {
   /** Nome do ícone Lucide */
   icon:
     | "TrendingUp"
-    | "RefreshCw"
+    | "BookOpenCheck"
     | "BookOpen"
     | "Wrench"
     | "Layers"
@@ -135,7 +135,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     shortLabel: "Aperfeiçoamento",
     shortDescription:
       "Atualização profissional e complementação de competências.",
-    icon: "RefreshCw",
+    icon: "BookOpenCheck",
     order: 2,
   },
   {
