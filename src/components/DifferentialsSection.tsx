@@ -1,16 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ArrowRight, MessageCircle } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
 import { getTotalCatalogCoursesCount } from "@/config/categories.config";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { siteConfig } from "@/config/site.config";
+import DiplomaValidationCard from "@/components/DiplomaValidationCard";
 
 // TODO: Revisar textos finais dos pilares educacionais com a equipe acadêmica/jurídica
 export default function DifferentialsSection() {
   const totalCourses = getTotalCatalogCoursesCount();
-  const whatsappUrl = buildWhatsAppUrl(
-    `Olá! Gostaria de falar com um consultor da ${siteConfig.name}.`
-  );
 
   const pillars = [
     {
@@ -27,7 +23,6 @@ export default function DifferentialsSection() {
       ],
       ctaLabel: "Simular Aproveitamento",
       ctaHref: "/#inscricao",
-      external: false,
     },
     {
       title: "Catálogo Completo",
@@ -42,7 +37,6 @@ export default function DifferentialsSection() {
       ],
       ctaLabel: "Explorar Catálogo",
       ctaHref: "/#categorias",
-      external: false,
     },
     {
       title: "Matrícula & Suporte",
@@ -58,7 +52,6 @@ export default function DifferentialsSection() {
       ],
       ctaLabel: "Iniciar Matrícula",
       ctaHref: "/#inscricao",
-      external: false,
     },
   ];
 
@@ -95,7 +88,7 @@ export default function DifferentialsSection() {
               className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
             >
               <div>
-                <div className="xl:min-h-[88px] mb-3">
+                <div className="xl:min-h-[112px] mb-3">
                   <h3 className="font-serif-display text-lg font-bold text-[#0B1437] leading-snug mb-1.5">
                     {pillar.title}
                   </h3>
@@ -135,56 +128,16 @@ export default function DifferentialsSection() {
                 className="w-full inline-flex items-center justify-center gap-2 bg-[#0B1437] hover:bg-[#132559] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors"
               >
                 {pillar.ctaLabel}
-                <ArrowRight className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden="true" />
+                <ArrowRight
+                  className="w-3.5 h-3.5 text-[var(--gold)]"
+                  aria-hidden="true"
+                />
               </Link>
             </article>
           ))}
 
-          {/* 4th card: Direct WhatsApp QR Code + Institutional Regularity */}
-          <article className="bg-[var(--surface)] rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
-            <div>
-              <div className="xl:min-h-[88px] mb-3">
-                <h3 className="font-serif-display text-lg font-bold text-[#0B1437] leading-snug mb-1.5">
-                  Atendimento Direto
-                </h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  Escaneie o QR Code ou clique abaixo para tirar dúvidas sobre
-                  aproveitamento e documentação.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-xl border border-slate-200 p-3 flex flex-col items-center justify-center mb-4">
-                <Image
-                  src="/images/whatsapp-qr.svg"
-                  alt={`QR Code para iniciar atendimento via WhatsApp da ${siteConfig.name}`}
-                  width={120}
-                  height={120}
-                  className="w-28 h-28"
-                />
-                <span className="mt-1.5 text-[11px] font-semibold text-[#0B1437]">
-                  {siteConfig.whatsappDisplay}
-                </span>
-              </div>
-
-              <p className="text-[11px] text-[var(--muted)] leading-relaxed mb-5">
-                Atendimento: {siteConfig.hours}
-              </p>
-            </div>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#0B1437] hover:bg-[#132559] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors"
-            >
-              <MessageCircle
-                className="w-3.5 h-3.5 text-[var(--gold)]"
-                aria-hidden="true"
-              />
-              Falar com Consultor
-              <ArrowRight className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden="true" />
-            </a>
-          </article>
+          {/* 4th card: Diploma validation by code or XML upload */}
+          <DiplomaValidationCard />
         </div>
       </div>
     </section>
