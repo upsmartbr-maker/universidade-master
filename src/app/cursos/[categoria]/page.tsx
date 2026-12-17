@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,7 +53,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CategoryCoursesPage({
+async function CategoryCoursesContent({
   params,
 }: {
   params: Promise<{ categoria: string }>;
@@ -131,5 +132,23 @@ export default async function CategoryCoursesPage({
       </main>
       <Footer categories={categories} />
     </>
+  );
+}
+
+export default function CategoryCoursesPage({
+  params,
+}: {
+  params: Promise<{ categoria: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[var(--surface)] flex items-center justify-center text-sm text-[var(--muted)]">
+          Carregando cursos da categoria...
+        </div>
+      }
+    >
+      <CategoryCoursesContent params={params} />
+    </Suspense>
   );
 }
