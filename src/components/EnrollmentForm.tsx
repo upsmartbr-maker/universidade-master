@@ -56,7 +56,7 @@ function CourseBadge({ course }: { course: Course | undefined }) {
   if (!info) return null;
 
   return (
-    <div className="mt-2 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-full animate-fade-in">
+    <div className="mt-2 inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-[#854D0E] text-xs font-semibold px-3 py-1.5 rounded-full animate-fade-in">
       <Clock className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
       {info}
     </div>
@@ -204,7 +204,7 @@ function EnrollmentFormInner({
           <button
             type="button"
             onClick={reset}
-            className="bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold px-8 py-3 rounded-xl transition-colors"
+            className="bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold px-8 py-3 rounded-xl transition-colors"
           >
             Nova Simulação
           </button>
@@ -217,12 +217,12 @@ function EnrollmentFormInner({
     <div className="max-w-3xl mx-auto px-4 sm:px-6">
       {/* Section header */}
       <div className="text-center mb-10">
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold-ink)] mb-2">
           Simulação &amp; Matrícula
         </p>
         <h2
           id="inscricao-titulo"
-          className="text-2xl sm:text-4xl font-extrabold text-[var(--text)] tracking-tight mb-3"
+          className="text-2xl sm:text-4xl font-bold text-[var(--text)] tracking-tight mb-3"
         >
           Escolha Seu Curso e Inicie Agora
         </h2>
@@ -243,9 +243,9 @@ function EnrollmentFormInner({
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all ${
                     done
-                      ? "bg-[#0B1437] border-[#0B1437] text-[var(--mint)]"
+                      ? "bg-[#0B1437] border-[#0B1437] text-[var(--gold)]"
                       : active
-                      ? "bg-white border-[var(--violet)] text-[var(--violet)]"
+                      ? "bg-white border-[var(--navy)] text-[var(--navy)]"
                       : "bg-white border-slate-200 text-slate-400"
                   }`}
                 >
@@ -258,7 +258,7 @@ function EnrollmentFormInner({
                 <span
                   className={`text-xs mt-1 font-medium ${
                     active
-                      ? "text-[var(--violet)] font-bold"
+                      ? "text-[var(--navy)] font-bold"
                       : done
                       ? "text-[var(--text)]"
                       : "text-slate-400"
@@ -280,8 +280,8 @@ function EnrollmentFormInner({
       </div>
 
       {/* Card */}
-      <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-        <div className="bg-gradient-to-r from-[#0B1437] to-[#4C1D95] px-6 py-4">
+      <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden">
+        <div className="bg-[#0B1437] border-b-2 border-[var(--gold)] px-6 py-4">
           <p className="text-white font-bold text-sm">
             Passo {step} de 4 —{" "}
             {step === 1 && "Selecione a Categoria de Ensino"}
@@ -327,9 +327,9 @@ function EnrollmentFormInner({
                 Curso Desejado *
               </label>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--violet)] bg-violet-50 border border-violet-200/70 rounded-xl px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#0B1437] bg-amber-50 border border-amber-200/90 rounded-xl px-3.5 py-2.5">
                 <BookOpen
-                  className="w-3.5 h-3.5 flex-shrink-0"
+                  className="w-3.5 h-3.5 flex-shrink-0 text-[var(--gold-ink)]"
                   aria-hidden="true"
                 />
                 <span className="font-bold">{categoryLabel}</span>
@@ -346,7 +346,7 @@ function EnrollmentFormInner({
                   if (e.target.value !== "__custom__") setCustomCourse("");
                   setStepError(null);
                 }}
-                className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm text-[var(--text)] outline-none transition-colors bg-white"
+                className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm text-[var(--text)] outline-none transition-colors bg-white"
               >
                 <option value="">— Selecione um curso —</option>
                 {availableCourses.map((c) => (
@@ -378,7 +378,7 @@ function EnrollmentFormInner({
                       setStepError(null);
                     }}
                     placeholder="Digite o nome do curso..."
-                    className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
+                    className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
                     autoFocus
                   />
                 </div>
@@ -397,7 +397,7 @@ function EnrollmentFormInner({
           {step === 3 && (
             <div className="space-y-4">
               {effectiveCourse && (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-emerald-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[#0B1437]">
                   <span>
                     <strong>Curso selecionado:</strong> {effectiveCourse} (
                     {categoryLabel})
@@ -408,7 +408,7 @@ function EnrollmentFormInner({
                       setStep(2);
                       setStepError(null);
                     }}
-                    className="font-bold text-[var(--violet)] hover:underline"
+                    className="font-bold text-[var(--navy)] hover:underline"
                   >
                     Alterar curso
                   </button>
@@ -432,7 +432,7 @@ function EnrollmentFormInner({
                     setStepError(null);
                   }}
                   placeholder="Seu nome completo"
-                  className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
+                  className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
                 />
               </div>
 
@@ -453,7 +453,7 @@ function EnrollmentFormInner({
                     setStepError(null);
                   }}
                   placeholder="seuemail@exemplo.com"
-                  className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
+                  className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
                 />
               </div>
 
@@ -474,7 +474,7 @@ function EnrollmentFormInner({
                     setStepError(null);
                   }}
                   placeholder="(11) 99999-9999"
-                  className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
+                  className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm outline-none transition-colors"
                   maxLength={15}
                 />
               </div>
@@ -493,7 +493,7 @@ function EnrollmentFormInner({
                     setModality(e.target.value);
                     setStepError(null);
                   }}
-                  className="w-full border-2 border-slate-200 focus:border-[var(--violet)] rounded-xl px-4 py-3 text-sm outline-none transition-colors bg-white"
+                  className="w-full border-2 border-slate-200 focus:border-[var(--navy)] rounded-xl px-4 py-3 text-sm outline-none transition-colors bg-white"
                 >
                   <option value="">— Selecione —</option>
                   {MODALITIES.map((m) => (
@@ -534,7 +534,7 @@ function EnrollmentFormInner({
                 type="button"
                 onClick={handleLead}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2.5 bg-[var(--mint)] hover:bg-[var(--mint-hover)] disabled:opacity-70 text-[#0B1437] font-bold py-4 rounded-2xl shadow-sm transition-colors"
+                className="w-full flex items-center justify-center gap-2.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] disabled:opacity-70 text-[#0B1437] font-bold py-4 rounded-xl shadow-sm transition-colors"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
@@ -593,7 +593,7 @@ function EnrollmentFormInner({
               <button
                 type="button"
                 onClick={handleNext}
-                className="flex items-center gap-2 bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold px-6 py-2.5 rounded-xl transition-colors text-sm shadow-sm"
+                className="flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold px-6 py-2.5 rounded-xl transition-colors text-sm shadow-sm"
               >
                 Próximo
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

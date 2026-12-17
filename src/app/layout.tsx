@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CoursesProvider } from "@/contexts/CoursesContext";
 import { siteConfig } from "@/config/site.config";
 
-const inter = Inter({
+const lora = Lora({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-lora",
   display: "swap",
+  weight: ["600", "700"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
   display: "swap",
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -63,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} ${plusJakarta.variable}`}
+      className={`${lora.variable} ${plusJakarta.variable}`}
     >
       <body className="font-sans antialiased bg-[var(--surface)] text-[var(--text)]">
         <CoursesProvider>{children}</CoursesProvider>

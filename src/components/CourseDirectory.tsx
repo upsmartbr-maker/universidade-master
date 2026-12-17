@@ -134,10 +134,10 @@ export default function CourseDirectory({
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
         <BookOpen
-          className="w-12 h-12 text-[var(--violet)] mx-auto mb-4 opacity-80"
+          className="w-12 h-12 text-[var(--navy)] mx-auto mb-4 opacity-80"
           aria-hidden="true"
         />
-        <h2 className="text-xl font-extrabold text-[var(--text)] mb-2">
+        <h2 className="text-xl font-bold text-[var(--text)] mb-2">
           Nenhum curso listado nesta categoria no momento
         </h2>
         <p className="text-sm text-[var(--muted)] max-w-xl mx-auto mb-6">
@@ -149,20 +149,20 @@ export default function CourseDirectory({
             href={fallbackWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold px-6 py-3 rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold px-6 py-3 rounded-xl transition-colors"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" />
             Consultar no WhatsApp
           </a>
           <Link
             href="/cursos/aperfeicoamento"
-            className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--violet)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
+            className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--navy)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
           >
             Ver Aperfeiçoamento e Atualização
           </Link>
           <Link
             href="/cursos/pos-graduacao-e-mba"
-            className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--violet)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
+            className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--navy)] text-[var(--text)] font-semibold px-5 py-3 rounded-xl transition-colors text-sm"
           >
             Ver Pós-Graduação e MBA
           </Link>
@@ -202,7 +202,7 @@ export default function CourseDirectory({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar curso pelo nome..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--violet)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--navy)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
               />
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function CourseDirectory({
                 id="curso-area"
                 value={selectedArea}
                 onChange={(e) => setSelectedArea(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--violet)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--navy)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
               >
                 <option value="">Todas as áreas</option>
                 {areas.map((a) => (
@@ -237,7 +237,7 @@ export default function CourseDirectory({
                 id="curso-carga"
                 value={selectedTime}
                 onChange={(e) => setSelectedTime(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--violet)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[var(--navy)] text-sm text-[var(--text)] bg-white outline-none transition-colors"
               >
                 <option value="">Duração / Carga horária</option>
                 {durationsOrWorkloads.map((t) => (
@@ -266,7 +266,7 @@ export default function CourseDirectory({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-[var(--violet)] font-semibold hover:underline"
+              className="inline-flex items-center gap-1 text-[var(--navy)] font-semibold hover:underline"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Limpar filtros
@@ -294,7 +294,7 @@ export default function CourseDirectory({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--violet)] text-[var(--text)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
+                className="inline-flex items-center gap-2 border border-slate-200 hover:border-[var(--navy)] text-[var(--text)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Limpar busca
@@ -304,7 +304,7 @@ export default function CourseDirectory({
               href={fallbackWhatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold px-6 py-2.5 rounded-xl text-sm transition-colors"
+              className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold px-6 py-2.5 rounded-xl text-sm transition-colors"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Falar no WhatsApp
@@ -334,18 +334,18 @@ export default function CourseDirectory({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                      <span className="text-[11px] font-semibold text-[var(--violet)] bg-violet-50 border border-violet-200/70 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-[#0B1437] bg-amber-50 border border-amber-200/90 px-2.5 py-0.5 rounded-full">
                         {course.area ?? categoryLabel}
                       </span>
                     </div>
 
-                    <h2 className="text-base font-bold text-[var(--text)] leading-snug mb-3">
+                    <h2 className="text-base font-bold text-[var(--text)] leading-snug mb-3 font-sans">
                       {course.name}
                     </h2>
 
                     {timeInfo && (
                       <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] mb-4">
-                        <Clock className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                        <Clock className="w-3.5 h-3.5 text-[var(--gold-ink)]" aria-hidden="true" />
                         {timeInfo}
                       </p>
                     )}
@@ -354,7 +354,7 @@ export default function CourseDirectory({
                   <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
                     <Link
                       href={formHref}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--mint)] hover:bg-[var(--mint-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors"
                     >
                       Quero este curso
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

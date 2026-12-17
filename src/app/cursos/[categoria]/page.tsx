@@ -74,32 +74,32 @@ export default async function CategoryCoursesPage({
       <Header />
       <main className="min-h-[70vh] bg-[var(--surface)]">
         {/* Category Header */}
-        <section className="bg-gradient-to-br from-[#0B1437] via-[#131F53] to-[#4C1D95] text-white py-10 sm:py-14">
+        <section className="bg-gradient-to-br from-[#0B1437] via-[#0F1E4D] to-[#132559] text-white py-10 sm:py-14 border-b-4 border-[var(--gold)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Link
               href="/#categorias"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-[var(--mint)] transition-colors mb-5"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-[var(--gold-light)] transition-colors mb-5"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               Voltar para todas as categorias
             </Link>
 
             <div className="flex items-start gap-4">
-              <div className="hidden sm:flex w-13 h-13 rounded-2xl bg-white/10 border border-white/20 items-center justify-center text-[var(--mint)] flex-shrink-0">
+              <div className="hidden sm:flex w-13 h-13 rounded-xl bg-white/10 border border-[var(--gold)]/40 items-center justify-center text-[var(--gold)] flex-shrink-0">
                 <CategoryIcon icon={cat.icon} className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--mint)] mb-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold-light)] mb-1">
                   {siteConfig.tagline}
                 </p>
-                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                <h1 className="text-2xl sm:text-4xl font-bold tracking-tight font-serif-display">
                   {cat.label}
                 </h1>
                 <p className="mt-2 text-sm sm:text-base text-slate-200 max-w-2xl">
                   {cat.shortDescription}
                 </p>
                 {totalCount > 0 && (
-                  <p className="mt-3 inline-block text-xs font-bold bg-white/10 border border-white/20 px-3 py-1 rounded-full text-white">
+                  <p className="mt-3 inline-block text-xs font-bold bg-[var(--gold)] text-[#0B1437] px-3 py-1 rounded-full">
                     {totalCount}{" "}
                     {totalCount === 1
                       ? "curso disponível"

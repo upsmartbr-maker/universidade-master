@@ -2,22 +2,26 @@
 
 :root {
   --bg-dark: #0B1437;
-  --violet: #4C1D95;
-  --mint: #34D399;
-  --mint-hover: #10B981;
+  --navy: #0B1437;
+  --navy-light: #132559;
+  --gold: #E0A326;
+  --gold-hover: #C88D16;
+  --gold-light: #F5B841;
+  --gold-ink: #854D0E;
   --surface: #F8FAFC;
   --text: #0F172A;
   --muted: #64748B;
 }
 
 @theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-lora), Georgia, serif;
 
-  --color-bg-dark: #0B1437;
-  --color-violet-brand: #4C1D95;
-  --color-mint: #34D399;
-  --color-mint-hover: #10B981;
+  --color-navy: #0B1437;
+  --color-navy-light: #132559;
+  --color-gold: #E0A326;
+  --color-gold-hover: #C88D16;
+  --color-gold-ink: #854D0E;
   --color-surface: #F8FAFC;
   --color-ink: #0F172A;
   --color-muted: #64748B;
@@ -39,7 +43,7 @@ body {
   color: var(--text);
 }
 
-h1, h2, h3, h4, .font-heading {
+h1, h2, .font-serif-display {
   font-family: var(--font-heading);
 }
 
@@ -86,13 +90,13 @@ h1, h2, h3, h4, .font-heading {
 
 /* ─── Focus ring (WCAG AA) ─── */
 :focus-visible {
-  outline: 2px solid var(--mint-hover);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
 /* ─── Selection ─── */
 ::selection {
-  background: #a7f3d0;
+  background: #fde68a;
   color: #0B1437;
 }
