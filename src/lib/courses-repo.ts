@@ -6,6 +6,14 @@ import {
 } from "@/config/categories.config";
 import { COURSES_CATALOG } from "@/lib/courses-data";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import {
+  resolveSegmentForCategory,
+  type CertificatePublicView,
+} from "@/lib/certificate-config";
+import {
+  ensureCertificateTables,
+  getCertificateByOrderId,
+} from "@/lib/certificates-repo";
 import { deleteOrphanedMediaByUrls } from "@/lib/media-repo";
 import { slugifyCourseName } from "@/lib/slugify";
 
@@ -45,6 +53,9 @@ export interface OrderPublicView {
   courseName: string;
   categorySlug: string;
   courseSlug: string;
+  courseWorkload: string | null;
+  certificateEligible: boolean;
+  certificate: CertificatePublicView | null;
   buyerName: string;
   buyerEmail: string;
   buyerPhone: string;
@@ -638,7 +649,7 @@ export async function createOrderForCourse(input: {
   const sql = getSql();
 
   const courseRows = (await sql`
-    SELECT id, category_slug, slug, name, price_cents, is_for_sale, status
+    SELECT id, category_slug, slug, name, workload, duration, price_cents, is_for_sale, status
     FROM courses
     WHERE id = ${input.courseId}::uuid
       AND status = 'ativo'
@@ -649,6 +660,8 @@ export async function createOrderForCourse(input: {
     category_slug: string;
     slug: string;
     name: string;
+    workload: string | null;
+    duration: string | null;
     price_cents: number | null;
   }>;
 
@@ -701,6 +714,9 @@ export async function createOrderForCourse(input: {
     courseName: course.name,
     categorySlug: course.category_slug,
     courseSlug: course.slug,
+    courseWorkload: course.workload?.trim() || course.duration?.trim() || null,
+    certificateEligible: Boolean(resolveSegmentForCategory(course.category_slug)),
+    certificate: null,
     buyerName: ord.buyer_name,
     buyerEmail: ord.buyer_email,
     buyerPhone: ord.buyer_phone,
@@ -720,15 +736,16 @@ export async function getOrderByToken(
   const sql = getSql();
   const rows = (await sql`
     SELECT
-      o.order_code, o.access_token, o.course_id, o.buyer_name, o.buyer_email,
+      o.id AS order_id, o.order_code, o.access_token, o.course_id, o.buyer_name, o.buyer_email,
       o.buyer_phone, o.amount_cents, o.status, o.paid_at, o.created_at,
       c.name AS course_name, c.category_slug, c.slug AS course_slug,
-      c.download_url
+      c.workload, c.duration, c.download_url
     FROM orders o
     JOIN courses c ON c.id = o.course_id
     WHERE o.access_token = ${token.trim()}
     LIMIT 1
   `) as Array<{
+    order_id: string;
     order_code: string;
     access_token: string;
     course_id: string;
@@ -742,11 +759,21 @@ export async function getOrderByToken(
     course_name: string;
     category_slug: string;
     course_slug: string;
+    workload: string | null;
+    duration: string | null;
     download_url: string | null;
   }>;
 
   const row = rows[0];
   if (!row) return null;
+
+  const certificateEligible = Boolean(
+    resolveSegmentForCategory(row.category_slug)
+  );
+  const certificate =
+    row.status === "paid" && certificateEligible
+      ? await getCertificateByOrderId(row.order_id)
+      : null;
 
   return {
     orderCode: row.order_code,
@@ -755,6 +782,9 @@ export async function getOrderByToken(
     courseName: row.course_name,
     categorySlug: row.category_slug,
     courseSlug: row.course_slug,
+    courseWorkload: row.workload?.trim() || row.duration?.trim() || null,
+    certificateEligible,
+    certificate,
     buyerName: row.buyer_name,
     buyerEmail: row.buyer_email,
     buyerPhone: row.buyer_phone,
@@ -769,15 +799,18 @@ export async function getOrderByToken(
 
 export async function listAdminOrders(): Promise<AdminOrderRecord[]> {
   if (!isDatabaseConfigured()) return [];
+  await ensureCertificateTables();
   const sql = getSql();
   const rows = (await sql`
     SELECT
       o.id, o.order_code, o.access_token, o.course_id, o.buyer_name, o.buyer_email,
       o.buyer_phone, o.amount_cents, o.status, o.paid_at, o.created_at,
       c.name AS course_name, c.category_slug, c.slug AS course_slug,
-      c.download_url
+      c.workload, c.duration, c.download_url,
+      cert.id AS cert_id, cert.validation_code AS cert_code
     FROM orders o
     JOIN courses c ON c.id = o.course_id
+    LEFT JOIN certificates cert ON cert.order_id = o.id
     ORDER BY
       CASE WHEN o.status = 'pending' THEN 0 ELSE 1 END,
       o.created_at DESC
@@ -796,7 +829,11 @@ export async function listAdminOrders(): Promise<AdminOrderRecord[]> {
     course_name: string;
     category_slug: string;
     course_slug: string;
+    workload: string | null;
+    duration: string | null;
     download_url: string | null;
+    cert_id: string | null;
+    cert_code: string | null;
   }>;
 
   return rows.map((row) => ({
@@ -807,6 +844,31 @@ export async function listAdminOrders(): Promise<AdminOrderRecord[]> {
     courseName: row.course_name,
     categorySlug: row.category_slug,
     courseSlug: row.course_slug,
+    courseWorkload: row.workload?.trim() || row.duration?.trim() || null,
+    certificateEligible: Boolean(resolveSegmentForCategory(row.category_slug)),
+    certificate:
+      row.cert_id && row.cert_code
+        ? {
+            id: row.cert_id,
+            validationCode: row.cert_code,
+            segmentKey:
+              resolveSegmentForCategory(row.category_slug)?.key ??
+              row.category_slug,
+            segmentLabel:
+              resolveSegmentForCategory(row.category_slug)?.label ??
+              row.category_slug,
+            validationMode: "basico",
+            studentName: row.buyer_name,
+            studentCpfMasked: null,
+            hasCpf: false,
+            startDate: "",
+            endDate: "",
+            courseName: row.course_name,
+            workload: row.workload?.trim() || row.duration?.trim() || "",
+            status: "valido",
+            issuedAt: "",
+          }
+        : null,
     buyerName: row.buyer_name,
     buyerEmail: row.buyer_email,
     buyerPhone: row.buyer_phone,

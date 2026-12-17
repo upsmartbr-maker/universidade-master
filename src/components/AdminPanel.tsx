@@ -28,7 +28,10 @@ import {
   Loader2,
   ArrowUp,
   ArrowDown,
+  Award,
+  RotateCcw,
 } from "lucide-react";
+import AdminCertificatesTab from "@/components/AdminCertificatesTab";
 import { CATEGORIES_CONFIG } from "@/config/categories.config";
 import type { AdminCourseRecord, AdminOrderRecord } from "@/lib/courses-repo";
 import { formatPriceBRL } from "@/lib/slugify";
@@ -658,7 +661,9 @@ function CourseForm({
 // ──────────────────────────────────────────
 export default function AdminPanel() {
   const [session, setSession] = useState<SessionStatus | null>(null);
-  const [activeTab, setActiveTab] = useState<"courses" | "orders">("courses");
+  const [activeTab, setActiveTab] = useState<
+    "courses" | "orders" | "certificates"
+  >("courses");
 
   const [courses, setCourses] = useState<AdminCourseRecord[]>([]);
   const [orders, setOrders] = useState<AdminOrderRecord[]>([]);
@@ -778,6 +783,15 @@ export default function AdminPanel() {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      await loadData();
+    }
+  }
+
+  async function handleResetOrderCertificate(certificateId: string) {
+    const res = await fetch(`/api/admin/certificates/${certificateId}`, {
+      method: "DELETE",
     });
     if (res.ok) {
       await loadData();
@@ -963,6 +977,18 @@ export default function AdminPanel() {
                   {pendingOrdersCount}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("certificates")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                activeTab === "certificates"
+                  ? "bg-[#0B1437] text-[var(--gold)]"
+                  : "bg-white border border-slate-200 text-[#0B1437]"
+              }`}
+            >
+              <Award className="w-4 h-4" />
+              Certificados & Templates
             </button>
           </div>
 
@@ -1255,6 +1281,15 @@ export default function AdminPanel() {
                         <strong>Cliente:</strong> {ord.buyerName} ·{" "}
                         {ord.buyerEmail} · {ord.buyerPhone}
                       </p>
+                      {ord.certificate && (
+                        <p className="text-[11px] text-emerald-800 font-semibold flex items-center gap-1.5">
+                          <Award className="w-3.5 h-3.5" />
+                          Certificado emitido:{" "}
+                          <span className="font-mono">
+                            {ord.certificate.validationCode}
+                          </span>
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -1294,6 +1329,20 @@ export default function AdminPanel() {
                         {copiedOrderId === ord.id ? "Copiado!" : "Copiar link"}
                       </button>
 
+                      {ord.certificate && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleResetOrderCertificate(ord.certificate!.id)
+                          }
+                          title="Apagar certificado atual e liberar nova emissão pelo aluno"
+                          className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold px-3 py-2 rounded-xl"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Liberar reemissão
+                        </button>
+                      )}
+
                       {ord.status === "pending" && (
                         <button
                           type="button"
@@ -1309,6 +1358,11 @@ export default function AdminPanel() {
               })
             )}
           </div>
+        )}
+
+        {/* ── TAB 3: CERTIFICATES & TEMPLATES ───────────── */}
+        {activeTab === "certificates" && session.databaseConfigured && (
+          <AdminCertificatesTab onCertificateChange={loadData} />
         )}
       </div>
     </div>

@@ -1,4 +1,10 @@
 import { DIPLOMAS_REGISTRY, type DiplomaRecord } from "@/data/diplomas";
+import {
+  formatDatePtBr,
+  type CertificatePublicView,
+} from "@/lib/certificate-config";
+import { getCertificateByCode } from "@/lib/certificates-repo";
+import { isDatabaseConfigured } from "@/lib/db";
 
 export interface XmlDiplomaSummary {
   wellFormed: boolean;
@@ -18,6 +24,7 @@ export interface DiplomaValidationResult {
   title: string;
   message: string;
   record?: DiplomaRecord;
+  certificate?: CertificatePublicView;
   xmlSummary?: XmlDiplomaSummary;
   registryReady: boolean;
 }
@@ -43,7 +50,6 @@ function extractTagValue(xml: string, tagNames: string[]): string | null {
  * de Diploma Digital (MEC) quando presentes.
  */
 export function parseDiplomaXmlSafely(rawXml: string): XmlDiplomaSummary {
-  // Rejeita declarações DOCTYPE/ENTITY por segurança (anti-XXE)
   const sanitized = rawXml.trim();
   if (/<!DOCTYPE|<!ENTITY/i.test(sanitized)) {
     return {
@@ -106,56 +112,97 @@ export function parseDiplomaXmlSafely(rawXml: string): XmlDiplomaSummary {
   };
 }
 
-export function validateDiplomaByCode(rawCode: string): DiplomaValidationResult {
-  const code = rawCode.trim();
-  const registryReady = DIPLOMAS_REGISTRY.length > 0;
-
-  if (!registryReady) {
-    return {
-      ok: false,
-      mode: "code",
-      status: "unverified_integration",
-      title: "Módulo de emissão ainda não integrado",
-      message: `Recebemos o código "${code}", mas a geração e o registro de diplomas digitais no painel administrativo ainda estão em implantação. Para confirmar a autenticidade agora, fale com a secretaria.`,
-      registryReady: false,
-    };
-  }
-
-  const found = DIPLOMAS_REGISTRY.find(
-    (item) => item.codigo.toLowerCase() === code.toLowerCase()
-  );
-
-  if (!found) {
-    return {
-      ok: false,
-      mode: "code",
-      status: "not_found",
-      title: "Código não localizado",
-      message: `Não encontramos um diploma registrado com o código "${code}". Verifique a digitação ou confirme com nossa secretaria.`,
-      registryReady: true,
-    };
-  }
-
+function buildCertificateValidationResult(
+  cert: CertificatePublicView,
+  mode: "code" | "xml",
+  xmlSummary?: XmlDiplomaSummary
+): DiplomaValidationResult {
+  const isValid = cert.status === "valido";
   return {
-    ok: found.status === "valido",
-    mode: "code",
-    status: found.status === "valido" ? "valid" : "not_found",
-    title:
-      found.status === "valido"
-        ? "Diploma validado com sucesso"
-        : "Diploma revogado ou inválido",
-    message:
-      found.status === "valido"
-        ? "Os dados conferem com o registro institucional."
-        : "Este registro consta como revogado.",
-    record: found,
+    ok: isValid,
+    mode,
+    status: isValid ? "valid" : "not_found",
+    title: isValid
+      ? "Certificado Válido"
+      : "Certificado revogado ou inválido",
+    message: isValid
+      ? `Documento autêntico registrado na modalidade ${cert.segmentLabel}.`
+      : "Este certificado foi revogado pela instituição.",
+    certificate: cert,
+    record: {
+      codigo: cert.validationCode,
+      aluno: cert.studentName,
+      curso: cert.courseName,
+      dataEmissao: formatDatePtBr(cert.issuedAt.slice(0, 10)),
+      status: cert.status,
+    },
+    xmlSummary,
     registryReady: true,
   };
 }
 
-export function validateDiplomaByXml(rawXml: string): DiplomaValidationResult {
+export async function validateDiplomaByCode(
+  rawCode: string
+): Promise<DiplomaValidationResult> {
+  const code = rawCode.trim();
+  const dbReady = isDatabaseConfigured();
+
+  if (dbReady) {
+    const dbCert = await getCertificateByCode(code);
+    if (dbCert) {
+      return buildCertificateValidationResult(dbCert, "code");
+    }
+  }
+
+  const staticFound = DIPLOMAS_REGISTRY.find(
+    (item) => item.codigo.toLowerCase() === code.toLowerCase()
+  );
+
+  if (staticFound) {
+    return {
+      ok: staticFound.status === "valido",
+      mode: "code",
+      status: staticFound.status === "valido" ? "valid" : "not_found",
+      title:
+        staticFound.status === "valido"
+          ? "Diploma validado com sucesso"
+          : "Diploma revogado ou inválido",
+      message:
+        staticFound.status === "valido"
+          ? "Os dados conferem com o registro institucional."
+          : "Este registro consta como revogado.",
+      record: staticFound,
+      registryReady: true,
+    };
+  }
+
+  if (!dbReady && DIPLOMAS_REGISTRY.length === 0) {
+    return {
+      ok: false,
+      mode: "code",
+      status: "unverified_integration",
+      title: "Base de validação indisponível",
+      message: `Recebemos o código "${code}", mas a consulta à base de certificados não está configurada no ambiente atual.`,
+      registryReady: false,
+    };
+  }
+
+  return {
+    ok: false,
+    mode: "code",
+    status: "not_found",
+    title: "Código não localizado",
+    message: `Não encontramos um certificado ou diploma registrado com o código "${code}". Verifique a digitação ou confirme com nossa secretaria.`,
+    registryReady: true,
+  };
+}
+
+export async function validateDiplomaByXml(
+  rawXml: string
+): Promise<DiplomaValidationResult> {
   const summary = parseDiplomaXmlSafely(rawXml);
-  const registryReady = DIPLOMAS_REGISTRY.length > 0;
+  const dbReady = isDatabaseConfigured();
+  const registryReady = dbReady || DIPLOMAS_REGISTRY.length > 0;
 
   if (!summary.wellFormed) {
     return {
@@ -170,7 +217,14 @@ export function validateDiplomaByXml(rawXml: string): DiplomaValidationResult {
     };
   }
 
-  if (registryReady && summary.codigoValidacao) {
+  if (summary.codigoValidacao) {
+    if (dbReady) {
+      const dbCert = await getCertificateByCode(summary.codigoValidacao);
+      if (dbCert) {
+        return buildCertificateValidationResult(dbCert, "xml", summary);
+      }
+    }
+
     const found = DIPLOMAS_REGISTRY.find(
       (item) =>
         item.codigo.toLowerCase() === summary.codigoValidacao?.toLowerCase()
@@ -196,8 +250,8 @@ export function validateDiplomaByXml(rawXml: string): DiplomaValidationResult {
     status: "unverified_integration",
     title: "XML lido — conferência na base pendente",
     message: registryReady
-      ? "O arquivo XML tem estrutura válida, mas não localizamos correspondência na base de diplomas emitidos."
-      : "A leitura do arquivo XML foi concluída, porém a geração e o registro oficial de XML pelo painel administrativo ainda estão em implantação. Confirme a autenticidade com a secretaria se necessário.",
+      ? "O arquivo XML tem estrutura válida, mas não localizamos correspondência na base de certificados/diplomas emitidos."
+      : "A leitura do arquivo XML foi concluída, porém a base de validação ainda não está configurada neste ambiente.",
     xmlSummary: summary,
     registryReady,
   };

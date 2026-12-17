@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const rawXml = await file.text();
-    const result = validateDiplomaByXml(rawXml);
+    const result = await validateDiplomaByXml(rawXml);
     return NextResponse.json(result);
   }
 
@@ -51,6 +51,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = validateDiplomaByCode(code);
+  const result = await validateDiplomaByCode(code);
   return NextResponse.json(result);
 }

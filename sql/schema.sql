@@ -75,3 +75,48 @@ CREATE TABLE IF NOT EXISTS media_assets (
   data BYTEA NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- 5. Templates de certificados por segmento (personalizáveis no /admin)
+CREATE TABLE IF NOT EXISTS certificate_templates (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  segment_key TEXT NOT NULL UNIQUE,
+  segment_label TEXT NOT NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  body_template TEXT NOT NULL,
+  signer_name TEXT NOT NULL DEFAULT 'Diretoria Acadêmica',
+  signer_role TEXT NOT NULL DEFAULT 'Universidade Master Educação',
+  accent_color TEXT NOT NULL DEFAULT '#0B1437',
+  background_image_url TEXT,
+  signature_image_url TEXT,
+  include_back_page BOOLEAN NOT NULL DEFAULT true,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 6. Certificados emitidos (1 por pedido pago) e validados na Home / QR Code
+CREATE TABLE IF NOT EXISTS certificates (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  validation_code TEXT NOT NULL UNIQUE,
+  order_id UUID NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+  course_id UUID NOT NULL REFERENCES courses(id) ON DELETE RESTRICT,
+  category_slug TEXT NOT NULL,
+  segment_key TEXT NOT NULL,
+  template_id UUID REFERENCES certificate_templates(id) ON DELETE SET NULL,
+  student_name TEXT NOT NULL,
+  student_cpf TEXT,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  course_name TEXT NOT NULL,
+  workload TEXT,
+  course_syllabus TEXT NOT NULL DEFAULT '',
+  extra_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status TEXT NOT NULL DEFAULT 'valido' CHECK (status IN ('valido', 'revogado')),
+  issued_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_certificates_code
+  ON certificates (validation_code);
+
+CREATE INDEX IF NOT EXISTS idx_certificates_issued_at
+  ON certificates (issued_at DESC);

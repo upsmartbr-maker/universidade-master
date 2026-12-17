@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Loader2,
 } from "lucide-react";
+import { formatDatePtBr } from "@/lib/certificate-config";
 import type { DiplomaValidationResult } from "@/lib/diploma-validator";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/config/site.config";
@@ -237,8 +238,8 @@ export default function DiplomaValidationCard() {
               </p>
             ) : (
               <p className="text-[11px] text-[var(--muted)] leading-relaxed mb-4">
-                Emissão automática de XML no painel administrativo em
-                implantação. Consulta disponível por código ou arquivo XML.
+                Consulte certificados emitidos pelo código/QR Code ou valide
+                diplomas digitais em XML.
               </p>
             )}
           </div>
@@ -319,7 +320,39 @@ export default function DiplomaValidationCard() {
               </div>
             </div>
 
-            {result.record && (
+            {result.certificate ? (
+              <div className="bg-[var(--surface)] border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs mb-4">
+                <p>
+                  <strong>Código:</strong> {result.certificate.validationCode}
+                </p>
+                <p>
+                  <strong>Modalidade:</strong> {result.certificate.segmentLabel}
+                </p>
+                <p>
+                  <strong>Aluno(a):</strong> {result.certificate.studentName}
+                </p>
+                {result.certificate.studentCpfMasked && (
+                  <p>
+                    <strong>CPF:</strong> {result.certificate.studentCpfMasked}
+                  </p>
+                )}
+                <p>
+                  <strong>Curso:</strong> {result.certificate.courseName}
+                </p>
+                <p>
+                  <strong>Período:</strong>{" "}
+                  {formatDatePtBr(result.certificate.startDate)} a{" "}
+                  {formatDatePtBr(result.certificate.endDate)}
+                </p>
+                <p>
+                  <strong>Carga Horária:</strong> {result.certificate.workload}
+                </p>
+                <p>
+                  <strong>Emitido em:</strong>{" "}
+                  {formatDatePtBr(result.certificate.issuedAt.slice(0, 10))}
+                </p>
+              </div>
+            ) : result.record ? (
               <div className="bg-[var(--surface)] border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs mb-4">
                 <p>
                   <strong>Código:</strong> {result.record.codigo}
@@ -334,7 +367,7 @@ export default function DiplomaValidationCard() {
                   <strong>Emissão:</strong> {result.record.dataEmissao}
                 </p>
               </div>
-            )}
+            ) : null}
 
             {result.xmlSummary && result.xmlSummary.wellFormed && (
               <div className="bg-[var(--surface)] border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs mb-4">
