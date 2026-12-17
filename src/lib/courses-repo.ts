@@ -6,6 +6,7 @@ import {
 } from "@/config/categories.config";
 import { COURSES_CATALOG } from "@/lib/courses-data";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { deleteOrphanedMediaByUrls } from "@/lib/media-repo";
 import { slugifyCourseName } from "@/lib/slugify";
 
 export interface CourseImageItem {
@@ -418,6 +419,10 @@ async function replaceCourseImages(
   images: Array<{ imageUrl: string; altText?: string }>
 ) {
   const sql = getSql();
+  const previousRows = (await sql`
+    SELECT image_url FROM course_images WHERE course_id = ${courseId}::uuid
+  `) as Array<{ image_url: string }>;
+
   await sql`DELETE FROM course_images WHERE course_id = ${courseId}::uuid`;
 
   const limited = images
@@ -431,6 +436,12 @@ async function replaceCourseImages(
       VALUES (${courseId}::uuid, ${img.imageUrl.trim()}, ${img.altText?.trim() ?? ""}, ${i})
     `;
   }
+
+  const nextUrls = new Set(limited.map((img) => img.imageUrl.trim()));
+  const removedUrls = previousRows
+    .map((r) => r.image_url)
+    .filter((url) => !nextUrls.has(url));
+  await deleteOrphanedMediaByUrls(removedUrls);
 }
 
 export async function createAdminCourse(
@@ -524,10 +535,19 @@ export async function updateAdminCourse(
 
 export async function deleteAdminCourse(id: string): Promise<boolean> {
   const sql = getSql();
+  const previousRows = (await sql`
+    SELECT image_url FROM course_images WHERE course_id = ${id}::uuid
+  `) as Array<{ image_url: string }>;
+
   const deleted = (await sql`
     DELETE FROM courses WHERE id = ${id}::uuid RETURNING id
   `) as Array<{ id: string }>;
-  return deleted.length > 0;
+
+  if (deleted.length > 0) {
+    await deleteOrphanedMediaByUrls(previousRows.map((r) => r.image_url));
+    return true;
+  }
+  return false;
 }
 
 /**

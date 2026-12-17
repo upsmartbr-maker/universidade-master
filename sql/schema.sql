@@ -65,3 +65,13 @@ CREATE INDEX IF NOT EXISTS idx_orders_token
 
 CREATE INDEX IF NOT EXISTS idx_orders_status_created
   ON orders (status, created_at DESC);
+
+-- 4. Imagens enviadas pelo /admin (armazenadas no Neon PostgreSQL)
+CREATE TABLE IF NOT EXISTS media_assets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  filename TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL CHECK (size_bytes > 0),
+  data BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

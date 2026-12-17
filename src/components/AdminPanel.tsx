@@ -37,7 +37,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 interface SessionStatus {
   authenticated: boolean;
   databaseConfigured: boolean;
-  blobConfigured: boolean;
+  uploadConfigured: boolean;
   usingDefaultPassword: boolean;
 }
 
@@ -160,12 +160,12 @@ interface CourseFormImage {
 
 function CourseForm({
   initial,
-  blobConfigured,
+  uploadConfigured,
   onSave,
   onCancel,
 }: {
   initial?: AdminCourseRecord;
-  blobConfigured: boolean;
+  uploadConfigured: boolean;
   onSave: () => void;
   onCancel: () => void;
 }) {
@@ -496,10 +496,10 @@ function CourseForm({
             </label>
           </div>
 
-          {!blobConfigured && (
+          {!uploadConfigured && (
             <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Para habilitar o envio direto de arquivos pelo navegador, ative o{" "}
-              <strong>Vercel Blob</strong> (<code>BLOB_READ_WRITE_TOKEN</code>).
+              Para habilitar o envio direto de arquivos pelo navegador, configure o{" "}
+              <strong>Neon PostgreSQL</strong> (<code>DATABASE_URL</code>).
               Enquanto isso, você pode adicionar URLs abaixo.
             </p>
           )}
@@ -1043,7 +1043,7 @@ export default function AdminPanel() {
 
             {showForm && !editingCourse && (
               <CourseForm
-                blobConfigured={session.blobConfigured}
+                uploadConfigured={session.uploadConfigured}
                 onSave={async () => {
                   setShowForm(false);
                   await loadData();
@@ -1056,7 +1056,7 @@ export default function AdminPanel() {
               <CourseForm
                 key={editingCourse.id}
                 initial={editingCourse}
-                blobConfigured={session.blobConfigured}
+                uploadConfigured={session.uploadConfigured}
                 onSave={async () => {
                   setEditingCourse(null);
                   await loadData();

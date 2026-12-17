@@ -14,7 +14,7 @@ export async function GET() {
   return NextResponse.json({
     authenticated,
     databaseConfigured: isDatabaseConfigured(),
-    blobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
+    uploadConfigured: isDatabaseConfigured(),
     usingDefaultPassword: isDefaultAdminPassword(),
   });
 }

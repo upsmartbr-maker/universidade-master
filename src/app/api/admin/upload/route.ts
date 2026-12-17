@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { isDatabaseConfigured } from "@/lib/db";
+import { ALLOWED_IMAGE_MIME_TYPES, saveMediaAsset } from "@/lib/media-repo";
 
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export async function POST(request: NextRequest) {
@@ -15,11 +10,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json(
       {
         error:
-          "Upload direto indisponível: configure BLOB_READ_WRITE_TOKEN (Vercel Blob) ou informe a URL da imagem manualmente.",
+          "Upload direto indisponível: configure DATABASE_URL (Neon PostgreSQL) ou informe a URL da imagem manualmente.",
       },
       { status: 503 }
     );
@@ -35,7 +30,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!ALLOWED_TYPES.has(file.type)) {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
     return NextResponse.json(
       { error: "Formato inválido. Envie JPG, PNG, WebP ou AVIF." },
       { status: 400 }
@@ -49,10 +44,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const blob = await put(`courses/${Date.now()}-${safeName}`, file, {
-    access: "public",
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "imagem";
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const saved = await saveMediaAsset({
+    filename: safeName,
+    mimeType: file.type,
+    data: buffer,
   });
 
-  return NextResponse.json({ url: blob.url });
+  return NextResponse.json({ url: saved.url });
 }
