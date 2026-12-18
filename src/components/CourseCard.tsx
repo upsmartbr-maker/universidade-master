@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, GraduationCap, MessageCircle, ShoppingBag } from "lucide-react";
+import { Clock, GraduationCap, ShoppingBag } from "lucide-react";
 import { findCategory } from "@/config/categories.config";
 import type { PublicCourse } from "@/lib/courses-repo";
 import { formatPriceBRL } from "@/lib/slugify";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { siteConfig } from "@/config/site.config";
+import ShareCourseButton from "@/components/ShareCourseButton";
 
 export default function CourseCard({
   course,
@@ -20,11 +19,6 @@ export default function CourseCard({
   const categoryLabel =
     fallbackCategoryLabel ?? category?.shortLabel ?? "Curso";
   const productHref = `/cursos/${course.categorySlug}/${course.slug}`;
-  const courseWaUrl = buildWhatsAppUrl(
-    `Olá! Tenho interesse em adquirir o material do curso "${course.name}" (${
-      category?.label ?? categoryLabel
-    }) na ${siteConfig.name}.`
-  );
   const timeInfo = course.duration
     ? `Duração: ${course.duration}`
     : course.workload
@@ -39,16 +33,30 @@ export default function CourseCard({
       <div>
         <Link
           href={productHref}
-          className="block relative aspect-[16/9] w-full bg-[#0B1437] overflow-hidden"
+          className="group block relative aspect-[16/9] w-full bg-[#0B1437] overflow-hidden"
         >
           {cover ? (
-            <Image
-              src={cover.imageUrl}
-              alt={cover.altText || course.name}
-              fill
-              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-              className="object-cover object-center hover:scale-105 transition-transform duration-300"
-            />
+            <>
+              <Image
+                src={cover.imageUrl}
+                alt=""
+                fill
+                aria-hidden="true"
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                className="z-0 object-cover object-center scale-110 blur-xl opacity-45 pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-0 z-0 bg-[#0B1437]/20 pointer-events-none"
+                aria-hidden="true"
+              />
+              <Image
+                src={cover.imageUrl}
+                alt={cover.altText || course.name}
+                fill
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                className="z-10 object-contain object-center group-hover:scale-[1.02] transition-transform duration-300"
+              />
+            </>
           ) : (
             <div className="h-full w-full flex flex-col items-center justify-center text-white p-4">
               <GraduationCap
@@ -104,23 +112,19 @@ export default function CourseCard({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href={productHref}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors"
+            className="flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl whitespace-nowrap transition-colors"
           >
-            <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+            <ShoppingBag className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             Adquira já
           </Link>
-          <a
-            href={courseWaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 border border-[#15803D]/30 bg-emerald-50 hover:bg-emerald-100 text-[#166534] font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors"
-          >
-            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-            WhatsApp
-          </a>
+          <ShareCourseButton
+            title={course.name}
+            path={productHref}
+            text={course.shortDescription ?? undefined}
+          />
         </div>
       </div>
     </article>

@@ -121,6 +121,7 @@ async function CourseProductContent({
               <ProductCheckoutBox
                 courseId={course.id}
                 courseName={course.name}
+                coursePath={`/cursos/${cat.slug}/${course.slug}`}
                 categoryLabel={cat.label}
                 priceCents={course.priceCents}
                 timeInfo={timeInfo}

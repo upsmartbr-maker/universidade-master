@@ -4,15 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ShoppingBag,
-  MessageCircle,
   Loader2,
   AlertCircle,
   ShieldCheck,
   Clock,
 } from "lucide-react";
 import { formatPriceBRL } from "@/lib/slugify";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { siteConfig } from "@/config/site.config";
+import ShareCourseButton from "@/components/ShareCourseButton";
 
 function phoneMask(v: string) {
   return v
@@ -25,6 +23,7 @@ function phoneMask(v: string) {
 interface ProductCheckoutBoxProps {
   courseId: string;
   courseName: string;
+  coursePath: string;
   categoryLabel: string;
   priceCents: number | null;
   timeInfo: string | null;
@@ -33,6 +32,7 @@ interface ProductCheckoutBoxProps {
 export default function ProductCheckoutBox({
   courseId,
   courseName,
+  coursePath,
   categoryLabel,
   priceCents,
   timeInfo,
@@ -45,9 +45,6 @@ export default function ProductCheckoutBox({
   const [loading, setLoading] = useState(false);
 
   const formattedPrice = formatPriceBRL(priceCents);
-  const whatsappUrl = buildWhatsAppUrl(
-    `Olá! Gostaria de tirar dúvidas antes de adquirir "${courseName}" (${categoryLabel}) na ${siteConfig.name}.`
-  );
 
   async function handleOrderSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -211,15 +208,13 @@ export default function ProductCheckoutBox({
         </form>
       ) : null}
 
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 w-full inline-flex items-center justify-center gap-2 border border-[#15803D]/30 bg-emerald-50 hover:bg-emerald-100 text-[#166534] font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl transition-colors"
-      >
-        <MessageCircle className="w-4 h-4" aria-hidden="true" />
-        Falar no WhatsApp
-      </a>
+      <ShareCourseButton
+        title={courseName}
+        path={coursePath}
+        text={`Confira "${courseName}" (${categoryLabel}).`}
+        variant="full"
+        className="mt-3"
+      />
 
       <p className="mt-4 flex items-center gap-2 text-[11px] text-[var(--muted)]">
         <ShieldCheck

@@ -35,14 +35,26 @@ export default function ProductGallery({
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-sm">
+      <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#0B1437] border border-slate-200 shadow-sm">
+        <Image
+          src={active.imageUrl}
+          alt=""
+          fill
+          aria-hidden="true"
+          sizes="(min-width: 1024px) 680px, 100vw"
+          className="z-0 object-cover object-center scale-110 blur-xl opacity-45 pointer-events-none select-none"
+        />
+        <div
+          className="absolute inset-0 z-0 bg-[#0B1437]/20 pointer-events-none"
+          aria-hidden="true"
+        />
         <Image
           src={active.imageUrl}
           alt={active.altText || courseName}
           fill
           sizes="(min-width: 1024px) 680px, 100vw"
           priority
-          className="object-cover object-center"
+          className="z-10 object-contain object-center"
         />
       </div>
 
@@ -61,7 +73,7 @@ export default function ProductGallery({
                 onClick={() => setSelectedIdx(idx)}
                 aria-label={`Ver imagem ${idx + 1} de ${images.length}`}
                 aria-current={isSelected ? "true" : undefined}
-                className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all ${
+                className={`relative aspect-[4/3] rounded-xl overflow-hidden bg-[#0B1437] border-2 transition-all ${
                   isSelected
                     ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/30"
                     : "border-slate-200 hover:border-[#0B1437]/40 opacity-80 hover:opacity-100"
@@ -72,7 +84,7 @@ export default function ProductGallery({
                   alt={img.altText || `${courseName} — miniatura ${idx + 1}`}
                   fill
                   sizes="140px"
-                  className="object-cover object-center"
+                  className="object-contain object-center"
                 />
               </button>
             );
