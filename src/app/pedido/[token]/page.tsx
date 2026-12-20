@@ -2,9 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import OrderStatusClient from "@/components/OrderStatusClient";
+import { siteConfig } from "@/config/site.config";
+import { buildPixPayload } from "@/lib/pix";
 import {
   getOrderByToken,
   getPublicCategoriesWithCounts,
@@ -26,7 +29,44 @@ async function OrderContent({
   if (!order) {
     notFound();
   }
-  return <OrderStatusClient initialOrder={order} />;
+
+  let pixPayload: string | null = null;
+  let pixQrDataUrl: string | null = null;
+
+  if (order.status === "pending" && siteConfig.pixKey.trim()) {
+    const payload = buildPixPayload({
+      key: siteConfig.pixKey,
+      beneficiary: siteConfig.pixBeneficiary,
+      city: siteConfig.pixCity,
+      amountCents: order.amountCents,
+      txid: order.orderCode,
+    });
+
+    if (payload) {
+      pixPayload = payload;
+      try {
+        pixQrDataUrl = await QRCode.toDataURL(payload, {
+          width: 220,
+          margin: 2,
+          errorCorrectionLevel: "M",
+          color: {
+            dark: "#000000",
+            light: "#FFFFFF",
+          },
+        });
+      } catch (err) {
+        console.error("[pedido] Falha ao gerar QR Code Pix:", err);
+      }
+    }
+  }
+
+  return (
+    <OrderStatusClient
+      initialOrder={order}
+      pixPayload={pixPayload}
+      pixQrDataUrl={pixQrDataUrl}
+    />
+  );
 }
 
 export default async function OrderPage({

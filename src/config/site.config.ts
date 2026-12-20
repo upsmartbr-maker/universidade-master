@@ -28,4 +28,5 @@ export const siteConfig = {
   pixKey: process.env.NEXT_PUBLIC_PIX_KEY || "",
   pixBeneficiary:
     process.env.NEXT_PUBLIC_PIX_BENEFICIARY || "Universidade Master Educação",
+  pixCity: process.env.NEXT_PUBLIC_PIX_CITY || "BRASIL",
 } as const;

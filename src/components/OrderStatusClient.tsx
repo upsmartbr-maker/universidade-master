@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Award,
+  Check,
   CheckCircle2,
   Clock,
   Copy,
@@ -11,6 +13,7 @@ import {
   ExternalLink,
   Loader2,
   MessageCircle,
+  QrCode,
   RefreshCw,
   ShieldCheck,
   XCircle,
@@ -36,13 +39,33 @@ function formatCpfInput(value: string): string {
   )}-${digits.slice(9)}`;
 }
 
+function copyTextFallback(value: string): boolean {
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  try {
+    return document.execCommand("copy");
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}
+
 export default function OrderStatusClient({
   initialOrder,
+  pixPayload = null,
+  pixQrDataUrl = null,
 }: {
   initialOrder: OrderPublicView;
+  pixPayload?: string | null;
+  pixQrDataUrl?: string | null;
 }) {
   const [order, setOrder] = useState<OrderPublicView>(initialOrder);
-  const [copiedPix, setCopiedPix] = useState(false);
+  const [copiedField, setCopiedField] = useState<"key" | "code" | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -58,11 +81,29 @@ export default function OrderStatusClient({
     `Olá! Acabei de gerar o pedido *${order.orderCode}* para *${order.courseName}* (${formattedAmount}).\nNome: ${order.buyerName}\nE-mail: ${order.buyerEmail}\n\nSegue meu comprovante Pix para liberação do acesso/download!`
   );
 
-  async function handleCopyPix() {
-    if (!siteConfig.pixKey) return;
-    await navigator.clipboard.writeText(siteConfig.pixKey);
-    setCopiedPix(true);
-    window.setTimeout(() => setCopiedPix(false), 2500);
+  async function handleCopy(value: string, field: "key" | "code") {
+    if (!value) return;
+    let copied = false;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      }
+    } catch {
+      // Fallback below handles restricted clipboard contexts.
+    }
+
+    if (!copied) {
+      copied = copyTextFallback(value);
+    }
+
+    if (copied) {
+      setCopiedField(field);
+      window.setTimeout(() => {
+        setCopiedField((current) => (current === field ? null : current));
+      }, 2500);
+    }
   }
 
   async function handleRefreshStatus() {
@@ -198,29 +239,87 @@ export default function OrderStatusClient({
           {/* Pending state */}
           {order.status === "pending" && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <Clock
-                  className="w-5 h-5 text-[var(--gold-ink)] flex-shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div className="text-xs sm:text-sm text-[#0B1437] space-y-2">
-                  <p className="font-bold">
-                    Como finalizar sua compra via Pix:
-                  </p>
-                  <p className="text-[var(--muted)] leading-relaxed">
-                    Realize o pagamento via Pix e envie o comprovante pelo botão
-                    do WhatsApp abaixo informando o código{" "}
-                    <strong className="text-[#0B1437]">
-                      {order.orderCode}
-                    </strong>
-                    . Assim que confirmarmos no painel, o botão de download e a
-                    emissão do certificado aparecerão automaticamente nesta
-                    página.
-                  </p>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <Clock
+                    className="w-5 h-5 text-[var(--gold-ink)] flex-shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div className="text-xs sm:text-sm text-[#0B1437] space-y-1.5">
+                    <p className="font-bold">
+                      Como finalizar sua compra via Pix:
+                    </p>
+                    <p className="text-[var(--muted)] leading-relaxed">
+                      Realize o pagamento via Pix e envie o comprovante pelo botão
+                      do WhatsApp abaixo informando o código{" "}
+                      <strong className="text-[#0B1437]">
+                        {order.orderCode}
+                      </strong>
+                      . Assim que confirmarmos no painel, o botão de download e a
+                      emissão do certificado aparecerão automaticamente nesta
+                      página.
+                    </p>
+                  </div>
+                </div>
 
-                  {siteConfig.pixKey ? (
-                    <div className="bg-white border border-amber-200 rounded-lg p-3 mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                {siteConfig.pixKey ? (
+                  <div className="bg-white border border-amber-200 rounded-xl p-4 space-y-4">
+                    {pixQrDataUrl && (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-slate-100">
+                        <div className="bg-white border border-slate-200 rounded-xl p-2 shadow-sm flex-shrink-0">
+                          <Image
+                            src={pixQrDataUrl}
+                            alt={`QR Code Pix do pedido ${order.orderCode}`}
+                            width={180}
+                            height={180}
+                            unoptimized
+                            className="w-[180px] h-[180px] block"
+                          />
+                        </div>
+                        <div className="space-y-2.5 text-center sm:text-left min-w-0 flex-1">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--gold-ink)]">
+                            <QrCode className="w-4 h-4" aria-hidden="true" />
+                            Pague com QR Code Pix
+                          </p>
+                          <p className="text-xs text-[var(--muted)] leading-relaxed">
+                            Abra o aplicativo do seu banco, escolha{" "}
+                            <strong className="text-[#0B1437]">
+                              Pix → Ler QR Code
+                            </strong>{" "}
+                            ou use a opção Copia e Cola abaixo. O valor de{" "}
+                            <strong className="text-[#0B1437]">
+                              {formattedAmount}
+                            </strong>{" "}
+                            já é preenchido automaticamente.
+                          </p>
+                          {pixPayload && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(pixPayload, "code")}
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-[var(--gold)] hover:bg-[var(--gold-hover)] text-[#0B1437] text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+                            >
+                              {copiedField === "code" ? (
+                                <Check
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Copy
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              {copiedField === "code"
+                                ? "Pix Copia e Cola copiado!"
+                                : "Copiar Pix Copia e Cola"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
                         <p className="text-[11px] text-[var(--muted)]">
                           Chave Pix ({siteConfig.pixBeneficiary})
                         </p>
@@ -230,15 +329,19 @@ export default function OrderStatusClient({
                       </div>
                       <button
                         type="button"
-                        onClick={handleCopyPix}
-                        className="inline-flex items-center gap-1.5 bg-[#0B1437] text-white text-xs font-bold px-3 py-2 rounded-lg"
+                        onClick={() => handleCopy(siteConfig.pixKey, "key")}
+                        className="inline-flex items-center gap-1.5 bg-[#0B1437] hover:bg-[#132559] text-white text-xs font-bold px-3.5 py-2 rounded-lg transition-colors cursor-pointer flex-shrink-0"
                       >
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        {copiedPix ? "Copiada!" : "Copiar chave"}
+                        {copiedField === "key" ? (
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        {copiedField === "key" ? "Copiada!" : "Copiar chave"}
                       </button>
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
