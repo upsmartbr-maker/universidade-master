@@ -577,6 +577,30 @@ export async function updateAdminCourse(
   };
 }
 
+export async function upsertCourseByCategoryAndSlug(
+  input: UpsertCourseInput
+): Promise<{ course: AdminCourseRecord; action: "created" | "updated" }> {
+  const sql = getSql();
+  const slug = slugifyCourseName(input.name) || "curso";
+
+  const existing = (await sql`
+    SELECT id FROM courses
+    WHERE category_slug = ${input.categorySlug} AND slug = ${slug}
+    LIMIT 1
+  `) as Array<{ id: string }>;
+
+  if (existing.length > 0) {
+    const updated = await updateAdminCourse(existing[0].id, input);
+    if (!updated) {
+      throw new Error("Falha ao atualizar curso existente.");
+    }
+    return { course: updated, action: "updated" };
+  }
+
+  const created = await createAdminCourse(input);
+  return { course: created, action: "created" };
+}
+
 export async function deleteAdminCourse(id: string): Promise<boolean> {
   const sql = getSql();
   const previousRows = (await sql`

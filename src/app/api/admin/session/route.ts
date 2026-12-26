@@ -4,6 +4,7 @@ import {
   getAdminCookieOptions,
   getClearedAdminCookieOptions,
   isAdminAuthenticated,
+  isAdminConfigured,
   isDefaultAdminPassword,
   verifyAdminPassword,
 } from "@/lib/admin-auth";
@@ -13,6 +14,7 @@ export async function GET() {
   const authenticated = await isAdminAuthenticated();
   return NextResponse.json({
     authenticated,
+    adminConfigured: isAdminConfigured(),
     databaseConfigured: isDatabaseConfigured(),
     uploadConfigured: isDatabaseConfigured(),
     usingDefaultPassword: isDefaultAdminPassword(),
@@ -20,6 +22,16 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isAdminConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Login indisponível: configure a variável ADMIN_PASSWORD no servidor.",
+      },
+      { status: 503 }
+    );
+  }
+
   const body = (await request.json().catch(() => null)) as {
     password?: string;
   } | null;
