@@ -15,7 +15,8 @@ export type CourseCategory =
   | "tecnologo"
   | "bacharelado"
   | "licenciatura"
-  | "pos-graduacao";
+  | "pos-graduacao"
+  | "formacao-de-professores";
 
 export interface AdminCourse {
   id: string;
@@ -98,6 +99,13 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Especialização, MBA e mestrado para líderes do mercado.",
     icon: "Award",
     color: "from-amber-500 to-amber-600",
+  },
+  {
+    id: "formacao-de-professores",
+    label: "Formação de Professores",
+    description: "Capacitação e formação continuada para docentes e educadores.",
+    icon: "Users",
+    color: "from-sky-500 to-sky-600",
   },
 ];
 

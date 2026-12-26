@@ -212,6 +212,17 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     icon: "Award",
     order: 9,
   },
+  {
+    slug: "formacao-de-professores",
+    legacyId: "formacao-de-professores",
+    catalogKey: "FORMAÇÃO DE PROFESSORES",
+    label: "Formação de Professores",
+    shortLabel: "Formação de Professores",
+    shortDescription:
+      "Capacitação e formação continuada para docentes e educadores.",
+    icon: "Users",
+    order: 10,
+  },
 ];
 
 export interface CategoryWithCount extends CategoryConfig {
